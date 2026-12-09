@@ -77,7 +77,7 @@ func (as *ActionJSON) GetName() string {
 	return as.name
 }
 
-func (as *ActionJSON) Stream(ctx context.Context, contentType string, reader io.Reader, filename string) (*ResultV2, error) {
+func (as *ActionJSON) Stream(ctx context.Context, _ string, reader io.Reader, _ string) (*ResultV2, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -138,7 +138,9 @@ func (as *ActionJSON) DoV2(ctx context.Context, filename string) (*ResultV2, err
 	if err != nil {
 		return nil, errors.Wrapf(err, "cannot open file '%s'", filename)
 	}
-	defer reader.Close()
+	defer func() {
+		_ = reader.Close()
+	}()
 	var head = make([]byte, 500)
 	n, err := reader.Read(head)
 	if err != nil && err != io.EOF {

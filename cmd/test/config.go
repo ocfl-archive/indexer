@@ -1,14 +1,15 @@
 package main
 
 import (
-	"github.com/BurntSushi/toml"
-	"github.com/je4/utils/v2/pkg/stashconfig"
-	"github.com/ocfl-archive/filesystem/pkg/vfsrw"
-	"github.com/ocfl-archive/indexer/v3/pkg/indexer"
 	"log"
 	"os"
 	"os/user"
 	"path/filepath"
+
+	"github.com/BurntSushi/toml"
+	"github.com/je4/utils/v2/pkg/stashconfig"
+	"github.com/ocfl-archive/filesystem/pkg/vfsrw"
+	"github.com/ocfl-archive/indexer/v3/pkg/indexer"
 )
 
 type Config struct {
@@ -19,14 +20,14 @@ type Config struct {
 }
 
 func LoadConfig(fp string) *Config {
-	user, err := user.Current()
+	currentUser, err := user.Current()
 	if err != nil {
 		log.Fatalln("cannot get current user", err)
 	}
 	var conf = &Config{
 		Indexer: indexer.IndexerConfig{
 			Siegfried: indexer.ConfigSiegfried{
-				SignatureFile: filepath.Join(user.HomeDir, "siegfried", "default.sig"),
+				SignatureFile: filepath.Join(currentUser.HomeDir, "siegfried", "default.sig"),
 			},
 			TempDir: os.TempDir(),
 		},

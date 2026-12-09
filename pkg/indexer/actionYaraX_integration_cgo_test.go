@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	yara_x "github.com/VirusTotal/yara-x/go"
+	yarax "github.com/VirusTotal/yara-x/go"
 	"github.com/je4/utils/v2/pkg/checksum"
 	"github.com/stretchr/testify/require"
 )
@@ -118,7 +118,7 @@ func TestYaraX_Integration_DiverseFormatsAndPatterns(t *testing.T) {
 	require.NoError(t, os.WriteFile(filepath.Join(rulesDir, "script.yar"), []byte(ruleScriptYar), 0644))
 
 	// 2. Compile and save Compiled Rule (.yrc)
-	compiledRules, err := yara_x.Compile(ruleLogSource)
+	compiledRules, err := yarax.Compile(ruleLogSource)
 	require.NoError(t, err)
 	defer compiledRules.Destroy()
 
@@ -181,7 +181,9 @@ func TestYaraX_Integration_DiverseFormatsAndPatterns(t *testing.T) {
 	ay, err := NewActionYaraXFromFiles(NameYaraX, ruleGlobs, ad, false, 5*time.Second, 100)
 	require.NoError(t, err)
 	require.NotNil(t, ay)
-	defer ay.Close()
+	defer func() {
+		_ = ay.Close()
+	}()
 
 	ctx := context.Background()
 

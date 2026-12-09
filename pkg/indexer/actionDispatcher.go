@@ -9,13 +9,13 @@ import (
 	"net/http"
 	"os"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
 
 	"emperror.dev/errors"
 	iou "github.com/je4/utils/v2/pkg/io"
-	"slices"
 )
 
 // ActionDispatcher coordinates registered identification and metadata extraction actions,
@@ -114,11 +114,14 @@ func (ad *ActionDispatcher) StreamContext(ctx context.Context, sourceReader io.R
 	if err != nil {
 		return nil, errors.Wrapf(err, "cannot create MimeReader for %s", stateFiles)
 	}
+	defer func() {
+		_ = mimeReader.Close()
+	}()
 	contentType, _ := mimeReader.DetectContentType()
 	parts := strings.Split(contentType, ";")
 	contentType = parts[0]
 
-	var actionWriters = []*iou.WriteIgnoreCloser{}
+	var actionWriters []*iou.WriteIgnoreCloser
 	var wg = sync.WaitGroup{}
 	results := make(chan *ResultV2, len(ad.actions))
 	for _, actionStr := range actions {
@@ -154,13 +157,13 @@ func (ad *ActionDispatcher) StreamContext(ctx context.Context, sourceReader io.R
 			return nil, errors.Errorf("action '%s' not configured", actionStr)
 		}
 	}
-	var actionBufferWriters = []io.Writer{}
+	var actionBufferWriters []io.Writer
 	for _, w := range actionWriters {
 		actionBufferWriters = append(actionBufferWriters, bufio.NewWriterSize(w, 1024*1024))
 		//		ws = append(ws, w)
 	}
 	multiWriter := io.MultiWriter(actionBufferWriters...)
-	errorList := []error{}
+	var errorList []error
 	written, err := io.Copy(multiWriter, mimeReader)
 	if err != nil {
 		errorList = append(errorList, errors.Wrap(err, "cannot copy mimereader to actionwriter"))
@@ -249,6 +252,9 @@ func (ad *ActionDispatcher) DoV2Context(ctx context.Context, filename string, st
 	if err != nil {
 		return nil, errors.Wrapf(err, "cannot open '%s'", filename)
 	}
+	defer func() {
+		_ = fp.Close()
+	}()
 	data := bytes.Buffer{}
 	w := bufio.NewWriter(&data)
 	if _, err := io.CopyN(w, fp, 512); err != nil {
@@ -261,7 +267,7 @@ func (ad *ActionDispatcher) DoV2Context(ctx context.Context, filename string, st
 		Mimetype:  contentType,
 		Mimetypes: []string{contentType},
 		Pronom:    "",
-		Pronoms:   []string{},
+		Pronoms:   nil,
 		Width:     0,
 		Height:    0,
 		Duration:  0,

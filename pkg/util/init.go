@@ -13,15 +13,17 @@ import (
 	"github.com/ocfl-archive/indexer/v3/pkg/indexer"
 )
 
-type _closer []io.Closer
-
-func (c _closer) AddCloser(closer io.Closer) {
-	c = append(c, closer)
+type _closer struct {
+	closers []io.Closer
 }
 
-func (c _closer) Close() error {
-	var errs = []error{}
-	for _, closer := range c {
+func (c *_closer) AddCloser(closer io.Closer) {
+	c.closers = append(c.closers, closer)
+}
+
+func (c *_closer) Close() error {
+	var errs []error
+	for _, closer := range c.closers {
 		if err := closer.Close(); err != nil {
 			errs = append(errs, err)
 		}
@@ -36,7 +38,7 @@ func (c _closer) Close() error {
 // and any initialization error.
 func InitIndexer(conf *indexer.IndexerConfig, logger zLogger.ZLogger) (ad *Indexer, actions []string, closer io.Closer, err error) {
 	actions = []string{}
-	closerList := _closer{}
+	closerList := &_closer{}
 	closer = closerList
 	var relevance = map[int]indexer.MimeWeightString{}
 
@@ -66,7 +68,7 @@ func InitIndexer(conf *indexer.IndexerConfig, logger zLogger.ZLogger) (ad *Index
 		} else {
 			signature, err = os.ReadFile(conf.Siegfried.SignatureFile)
 			if err != nil {
-				closer.Close()
+				_ = closer.Close()
 				return nil, nil, nil, errors.Wrapf(err, "cannot read siegfried signature file '%s'", conf.Siegfried.SignatureFile)
 			}
 		}
@@ -127,7 +129,7 @@ func InitIndexer(conf *indexer.IndexerConfig, logger zLogger.ZLogger) (ad *Index
 		}
 		ay, err := indexer.NewActionYaraXFromFiles(indexer.NameYaraX, rulesFiles, ad.ActionDispatcher(), conf.YaraX.FastScan, time.Duration(conf.YaraX.Timeout), conf.YaraX.MaxMatchesPerPattern)
 		if err != nil {
-			closer.Close()
+			_ = closer.Close()
 			return nil, nil, nil, errors.Wrap(err, "cannot initialize yara-x action")
 		}
 		if ay != nil {
@@ -138,36 +140,33 @@ func InitIndexer(conf *indexer.IndexerConfig, logger zLogger.ZLogger) (ad *Index
 	}
 
 	if conf.NSRL.Enabled {
-		var nsrldb *badger.DB
-		if conf.NSRL.Enabled {
-			stat2, err := os.Stat(conf.NSRL.Badger)
-			if err != nil {
-				closer.Close()
-				return nil, nil, nil, errors.Wrapf(err, "cannot stat NSRL badger %s", conf.NSRL.Badger)
-			}
-			if !stat2.IsDir() {
-				closer.Close()
-				return nil, nil, nil, errors.Wrapf(err, "%s is not a directory", conf.NSRL.Badger)
-			}
-
-			bconfig := badger.DefaultOptions(conf.NSRL.Badger)
-			bconfig.ReadOnly = true
-			nsrldb, err = badger.Open(bconfig)
-			if err != nil {
-				closer.Close()
-				return nil, nil, nil, errors.Wrapf(err, "cannot open NSRL badger %s", conf.NSRL.Badger)
-			}
-			//log.Infof("nsrl max batch count: %v", nsrldb.MaxBatchCount())
-			//			defer nsrldb.Close()
-			var keyCount uint32
-			for _, tbl := range nsrldb.Tables() {
-				keyCount += tbl.KeyCount
-			}
-			closerList.AddCloser(nsrldb)
-			logger.Info().Msgf("NSRL-Table: %v keys", keyCount)
-			indexer.NewActionNSRL(indexer.NameNSRL, nsrldb, ad.ActionDispatcher(), logger)
-			actions = append(actions, indexer.NameNSRL)
+		stat2, err := os.Stat(conf.NSRL.Badger)
+		if err != nil {
+			_ = closer.Close()
+			return nil, nil, nil, errors.Wrapf(err, "cannot stat NSRL badger %s", conf.NSRL.Badger)
 		}
+		if !stat2.IsDir() {
+			_ = closer.Close()
+			return nil, nil, nil, errors.Wrapf(err, "%s is not a directory", conf.NSRL.Badger)
+		}
+
+		bconfig := badger.DefaultOptions(conf.NSRL.Badger)
+		bconfig.ReadOnly = true
+		nsrldb, err := badger.Open(bconfig)
+		if err != nil {
+			_ = closer.Close()
+			return nil, nil, nil, errors.Wrapf(err, "cannot open NSRL badger %s", conf.NSRL.Badger)
+		}
+		//log.Infof("nsrl max batch count: %v", nsrldb.MaxBatchCount())
+		//			defer nsrldb.Close()
+		var keyCount uint32
+		for _, tbl := range nsrldb.Tables() {
+			keyCount += tbl.KeyCount
+		}
+		closerList.AddCloser(nsrldb)
+		logger.Info().Msgf("NSRL-Table: %v keys", keyCount)
+		indexer.NewActionNSRL(indexer.NameNSRL, nsrldb, ad.ActionDispatcher(), logger)
+		actions = append(actions, indexer.NameNSRL)
 	}
 
 	for _, eaconfig := range conf.External {
@@ -179,5 +178,5 @@ func InitIndexer(conf *indexer.IndexerConfig, logger zLogger.ZLogger) (ad *Index
 		actions = append(actions, eaconfig.Name)
 	}
 
-	return
+	return ad, actions, closer, nil
 }

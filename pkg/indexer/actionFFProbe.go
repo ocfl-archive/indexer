@@ -11,59 +11,27 @@
 // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 // See the License for the specific language governing permissions and
 // limitations under the License.
+
 package indexer
 
 import (
 	"bytes"
 	"context"
-	json "encoding/json/v2"
-	"fmt"
+	"encoding/json/v2"
 	"io"
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
 
 	"emperror.dev/errors"
-	ffmpeg_models "github.com/je4/goffmpeg/models"
-	"slices"
+	ffmpegModels "github.com/je4/goffmpeg/models"
 )
 
-var regexpFFProbeDuration = regexp.MustCompile("^([0-9]+):([0-9]+):([0-9]+).([0-9]{2})$")
 var regexFFProbeMime = regexp.MustCompile("^((audio|video)/.*)|(application/mp4)|(application/mpeg)$")
-
-func parseDuration(t string) (time.Duration, error) {
-
-	matches := regexpFFProbeDuration.FindStringSubmatch(t)
-	if matches == nil {
-		return 0, errors.New(fmt.Sprintf("cannot convert %s to duration", t))
-	}
-
-	hours, err := strconv.Atoi(matches[1])
-	if err != nil {
-		return 0, errors.Wrapf(err, "invalid hours %s in %s", matches[1], t)
-	}
-	mins, err := strconv.Atoi(matches[2])
-	if err != nil {
-		return 0, errors.Wrapf(err, "invalid min %s in %s", matches[2], t)
-	}
-	secs, err := strconv.Atoi(matches[3])
-	if err != nil {
-		return 0, errors.Wrapf(err, "invalid sec %s in %s", matches[3], t)
-	}
-
-	hundreds, err := strconv.Atoi(matches[3])
-	if err != nil {
-		return 0, errors.Wrapf(err, "invalid sec %s in %s", matches[3], t)
-	}
-
-	return time.Duration(hours)*time.Hour +
-		time.Duration(mins)*time.Minute +
-		time.Duration(secs)*time.Second +
-		time.Duration(hundreds*10)*time.Millisecond, nil
-}
 
 // ActionFFProbe extracts technical audio/video metadata and stream geometry using ffprobe.
 type ActionFFProbe struct {
@@ -100,7 +68,7 @@ func (as *ActionFFProbe) CanHandle(contentType string, filename string) bool {
 
 // NewActionFFProbe creates and registers a new ActionFFProbe instance.
 func NewActionFFProbe(name string, ffprobe string, wsl bool, timeout time.Duration, online bool, mime []FFMPEGMime, ad *ActionDispatcher) Action {
-	var caps ActionCapability = ACTFILEHEAD | ACTSTREAM
+	var caps = ACTFILEHEAD | ACTSTREAM
 	if online {
 		caps |= ACTALLPROTO
 	}
@@ -158,7 +126,7 @@ func (as *ActionFFProbe) Stream(ctx context.Context, contentType string, reader 
 		return nil, errors.Wrapf(err, "error executing (%s %s) for file '%s': %v", cmdfile, cmdparam, filename, out.String())
 	}
 
-	var metadata ffmpeg_models.Metadata
+	var metadata ffmpegModels.Metadata
 	if err := json.Unmarshal([]byte(out.String()), &metadata); err != nil {
 		return nil, errors.Wrapf(err, "cannot unmarshall metadata: %s", out.String())
 	}
@@ -221,7 +189,7 @@ func (as *ActionFFProbe) DoV2(ctx context.Context, filename string) (*ResultV2, 
 		return nil, errors.Wrapf(err, "error executing (%s %s) for file '%s': %v", cmdfile, cmdparam, filename, out.String())
 	}
 
-	var metadata ffmpeg_models.Metadata
+	var metadata ffmpegModels.Metadata
 	if err := json.Unmarshal([]byte(out.String()), &metadata); err != nil {
 		return nil, errors.Wrapf(err, "cannot unmarshall metadata: %s", out.String())
 	}

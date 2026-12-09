@@ -20,8 +20,6 @@ import (
 	"fmt"
 	"io"
 	"regexp"
-
-	"emperror.dev/errors"
 )
 
 // ActionCapability represents bitflags defining the execution capabilities
@@ -40,29 +38,16 @@ const (
 	// ACTSTREAM indicates that the action can process data directly from an io.Reader stream.
 	ACTSTREAM
 
-	// ACTWEB combines HTTP and HTTPS network capabilities.
-	ACTWEB = ACTHTTPS | ACTHTTP
 	// ACTALLPROTO combines local file, HTTP, and HTTPS protocols.
 	ACTALLPROTO = ACTFILE | ACTHTTP | ACTHTTPS
-	// ACTALL encompasses all supported protocols and header-only execution.
-	ACTALL = ACTALLPROTO | ACTHEAD
 	// ACTFILEHEAD indicates support for local files and header-only streaming.
 	ACTFILEHEAD = ACTFILE | ACTHEAD
 	// ACTFILEFULL indicates that the action requires the complete local file, not just a header.
 	ACTFILEFULL = ACTFILE & ^ACTHEAD
 )
 
-// ACTString maps ActionCapability flags to their human-readable string names.
-var ACTString map[ActionCapability]string = map[ActionCapability]string{
-	ACTFILE:   "ACTFILE",
-	ACTHTTP:   "ACTHTTP",
-	ACTHTTPS:  "ACTHTTPS",
-	ACTHEAD:   "ACTHEAD",
-	ACTSTREAM: "ACTSTREAM",
-}
-
 // ACTAction maps string names to their corresponding ActionCapability bitflag.
-var ACTAction map[string]ActionCapability = map[string]ActionCapability{
+var ACTAction = map[string]ActionCapability{
 	"ACTFILE":   ACTFILE,
 	"ACTHTTP":   ACTHTTP,
 	"ACTHTTPS":  ACTHTTPS,
@@ -79,9 +64,6 @@ func (a *ActionCapability) UnmarshalText(text []byte) error {
 	}
 	return nil
 }
-
-// ErrMimeNotApplicable is returned when an action cannot process the given MIME type.
-var ErrMimeNotApplicable = errors.New("mime type not applicable for actions")
 
 // Action represents an identification or metadata extraction component in the indexer pipeline.
 type Action interface {

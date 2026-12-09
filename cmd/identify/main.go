@@ -14,6 +14,7 @@
 package main
 
 import (
+	"context"
 	"crypto/tls"
 	"flag"
 	"fmt"
@@ -81,10 +82,18 @@ func main() {
 		log.Fatalf("cannot create logger: %v", err)
 	}
 	if _logstash != nil {
-		defer _logstash.Close()
+		defer func(c io.Closer) {
+			if err := c.Close(); err != nil {
+				log.Printf("cannot close logstash: %v", err)
+			}
+		}(_logstash)
 	}
 	if _logfile != nil {
-		defer _logfile.Close()
+		defer func(c io.Closer) {
+			if err := c.Close(); err != nil {
+				log.Printf("cannot close logfile: %v", err)
+			}
+		}(_logfile)
 	}
 
 	hostname, err := os.Hostname()
@@ -116,7 +125,7 @@ func main() {
 		}
 	}(fp)
 
-	result, err := ad.ActionDispatcher().Stream(fp, []string{filepath.Base(*inputFile)}, actions)
+	result, err := ad.ActionDispatcher().StreamContext(context.Background(), fp, []string{filepath.Base(*inputFile)}, actions)
 	if err != nil {
 		logger.Error().Msgf("error streaming file: %v", err)
 		return

@@ -11,6 +11,7 @@
 // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 // See the License for the specific language governing permissions and
 // limitations under the License.
+
 package indexer
 
 import (
@@ -38,16 +39,16 @@ type ActionClamAV struct {
 	caps    ActionCapability
 }
 
-func (ac *ActionClamAV) DoV2(ctx context.Context, filename string) (*ResultV2, error) {
+func (ac *ActionClamAV) DoV2(_ context.Context, _ string) (*ResultV2, error) {
 	//TODO implement me
 	panic("implement me")
 }
 
-func (ac *ActionClamAV) CanHandle(contentType string, filename string) bool {
+func (ac *ActionClamAV) CanHandle(_ string, _ string) bool {
 	return true
 }
 
-func (ac *ActionClamAV) Stream(ctx context.Context, contentType string, reader io.Reader, filename string) (*ResultV2, error) {
+func (ac *ActionClamAV) Stream(_ context.Context, _ string, _ io.Reader, _ string) (*ResultV2, error) {
 	return nil, errors.New("clamav does not support streaming")
 }
 

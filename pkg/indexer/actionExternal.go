@@ -37,14 +37,8 @@ const (
 	EACTJSONPOST
 )
 
-// EACTString maps ExternalActionCalltype values to human-readable strings.
-var EACTString map[ExternalActionCalltype]string = map[ExternalActionCalltype]string{
-	EACTURL:      "EACTURL",
-	EACTJSONPOST: "EACTJSONPOST",
-}
-
 // EACTAction maps string tokens to ExternalActionCalltype enum values.
-var EACTAction map[string]ExternalActionCalltype = map[string]ExternalActionCalltype{
+var EACTAction = map[string]ExternalActionCalltype{
 	"EACTURL":      EACTURL,
 	"EACTJSONPOST": EACTJSONPOST,
 }
@@ -81,16 +75,16 @@ type ActionExternal struct {
 	mimetype   *regexp.Regexp
 }
 
-func (as *ActionExternal) DoV2(ctx context.Context, filename string) (*ResultV2, error) {
+func (as *ActionExternal) DoV2(_ context.Context, _ string) (*ResultV2, error) {
 	//TODO implement me
 	panic("implement me")
 }
 
-func (as *ActionExternal) CanHandle(contentType string, filename string) bool {
+func (as *ActionExternal) CanHandle(_ string, _ string) bool {
 	return true
 }
 
-func (as *ActionExternal) Stream(ctx context.Context, contentType string, reader io.Reader, filename string) (*ResultV2, error) {
+func (as *ActionExternal) Stream(_ context.Context, _ string, _ io.Reader, _ string) (*ResultV2, error) {
 	return nil, errors.New("external actions does not support streaming")
 }
 

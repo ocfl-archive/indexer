@@ -17,7 +17,7 @@ package util
 import (
 	"bytes"
 	"context"
-	json "encoding/json/v2"
+	"encoding/json/v2"
 	"image"
 	"image/png"
 	"io"
@@ -44,7 +44,8 @@ type Config struct {
 func OptimizeConfig(conf *indexer.IndexerConfig, logger zLogger.ZLogger) (config.MiniConfig, error) {
 	miniConfig := config.MiniConfig{}
 	if logger == nil {
-		logger = new(zerolog.New(zerolog.NewConsoleWriter()))
+		l := zerolog.New(zerolog.NewConsoleWriter())
+		logger = &l
 	}
 	if conf.Siegfried.SignatureFile == "" {
 		current, err := user.Current()
@@ -67,7 +68,7 @@ func OptimizeConfig(conf *indexer.IndexerConfig, logger zLogger.ZLogger) (config
 		} else {
 			conf.FFMPEG.Enabled = false
 		}
-		if conf.FFMPEG.Enabled == false {
+		if !conf.FFMPEG.Enabled {
 			logger.Info().Msg("FFMPEG disabled")
 		}
 		miniConfig["ffmpeg.enabled"] = conf.FFMPEG.Enabled
@@ -85,7 +86,7 @@ func OptimizeConfig(conf *indexer.IndexerConfig, logger zLogger.ZLogger) (config
 		} else {
 			conf.ImageMagick.Enabled = false
 		}
-		if conf.ImageMagick.Enabled == false {
+		if !conf.ImageMagick.Enabled {
 			logger.Info().Msg("ImageMagick disabled")
 		}
 		miniConfig["imagemagick.enabled"] = conf.ImageMagick.Enabled
@@ -117,7 +118,9 @@ func OptimizeConfig(conf *indexer.IndexerConfig, logger zLogger.ZLogger) (config
 				conf.Tika.Enabled = false
 				return nil
 			}
-			defer resp.Body.Close()
+			defer func() {
+				_ = resp.Body.Close()
+			}()
 
 			if resp.StatusCode != http.StatusOK {
 				conf.Tika.Enabled = false
@@ -144,7 +147,7 @@ func OptimizeConfig(conf *indexer.IndexerConfig, logger zLogger.ZLogger) (config
 		if err := tikaoptimize(); err != nil {
 			return nil, errors.Wrap(err, "tikaoptimize")
 		}
-		if conf.Tika.Enabled == false {
+		if !conf.Tika.Enabled {
 			logger.Info().Msg("Tika disabled")
 		}
 		miniConfig["tika.enabled"] = conf.Tika.Enabled

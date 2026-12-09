@@ -8,16 +8,14 @@ import (
 
 var ErrorFactory = archiveerror.NewFactory("INDEXER")
 
-type errorID = archiveerror.ID
-
 const (
-	IndexerInit = "IndexerInit"
+	Init = "IndexerInit"
 )
 
 func configErrorFactory(logger zLogger.ZLogger) {
 	var err error
 	const errorsEmbedToml string = "errors.toml"
-	archiveErrs, err := archiveerror.LoadTOMLFileFS(internal.InternalFS, errorsEmbedToml)
+	archiveErrs, err := archiveerror.LoadTOMLFileFS(internal.FS, errorsEmbedToml)
 	if err != nil {
 		logger.Fatal().Err(err).Msg("cannot load error config file")
 	}

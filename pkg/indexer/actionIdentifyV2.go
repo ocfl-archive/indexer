@@ -17,15 +17,15 @@ package indexer
 import (
 	"bytes"
 	"context"
-	json "encoding/json/v2"
+	"encoding/json/v2"
 	"io"
 	"os/exec"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
 	"emperror.dev/errors"
-	"slices"
 )
 
 var regexIdentifyMime = regexp.MustCompile("^image/")
@@ -47,7 +47,7 @@ func (ai *ActionIdentifyV2) CanHandle(contentType string, filename string) bool 
 	if regexIdentifyMime.MatchString(contentType) {
 		return true
 	}
-	for re, _ := range ai.extensionMap {
+	for re := range ai.extensionMap {
 		if re.MatchString(filename) {
 			return true
 		}
@@ -57,7 +57,7 @@ func (ai *ActionIdentifyV2) CanHandle(contentType string, filename string) bool 
 
 // NewActionIdentifyV2 creates and registers an ImageMagick ActionIdentifyV2 instance.
 func NewActionIdentifyV2(name, identify, convert string, wsl bool, timeout time.Duration, online bool, ad *ActionDispatcher) Action {
-	var caps ActionCapability = ACTFILEHEAD
+	var caps = ACTFILEHEAD
 	if online {
 		caps |= ACTALLPROTO
 	}
@@ -128,7 +128,7 @@ func (ai *ActionIdentifyV2) Stream(ctx context.Context, contentType string, read
 		}
 	}
 
-	var cmdParts = []string{}
+	var cmdParts []string
 	if ai.wsl {
 		cmdParts = append(cmdParts, "wsl")
 	}
@@ -148,7 +148,7 @@ func (ai *ActionIdentifyV2) Stream(ctx context.Context, contentType string, read
 		return nil, errors.Wrapf(err, "error executing (%s) for file '%s': %v", strings.Join(cmdParts, " "), filename, out.String())
 	}
 
-	var meta = []*MagickResult{}
+	var meta []*MagickResult
 	data := out.String()
 
 	if data[0] == '{' {
@@ -162,7 +162,7 @@ func (ai *ActionIdentifyV2) Stream(ctx context.Context, contentType string, read
 	}
 
 	var metadata = FullMagickResult{
-		Frames: []*Geometry{},
+		Frames: nil,
 	}
 
 	metadata.Magick = meta[0]
@@ -170,7 +170,7 @@ func (ai *ActionIdentifyV2) Stream(ctx context.Context, contentType string, read
 		metadata.Magick.Image.Name = filename
 	}
 	var result = NewResultV2()
-	mimetypes := []string{}
+	var mimetypes []string
 	for _, m := range meta {
 		if m.Image == nil {
 			continue
@@ -227,7 +227,7 @@ func (ai *ActionIdentifyV2) DoV2(ctx context.Context, filename string) (*ResultV
 		return nil, errors.Wrapf(err, "error executing (%s %s) for file '%s': %v", cmdfile, cmdparam, filename, out.String())
 	}
 
-	var meta = []*MagickResult{}
+	var meta []*MagickResult
 	data := out.String()
 
 	if data[0] == '{' {
@@ -241,7 +241,7 @@ func (ai *ActionIdentifyV2) DoV2(ctx context.Context, filename string) (*ResultV
 	}
 
 	var metadata = FullMagickResult{
-		Frames: []*Geometry{},
+		Frames: nil,
 	}
 
 	metadata.Magick = meta[0]
@@ -249,7 +249,7 @@ func (ai *ActionIdentifyV2) DoV2(ctx context.Context, filename string) (*ResultV
 		metadata.Magick.Image.Name = filename
 	}
 	var result = NewResultV2()
-	mimetypes := []string{}
+	var mimetypes []string
 	for _, m := range meta {
 		if m.Image == nil {
 			continue

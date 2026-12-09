@@ -52,7 +52,7 @@ func CheckProgram(command, guess string) (string, bool) {
 	for _, name := range names {
 		nameParts := strings.Split(name, " ")
 		prg := nameParts[0]
-		params := []string{}
+		var params []string
 		if len(nameParts) > 1 {
 			params = append(params, nameParts[1:]...)
 		}

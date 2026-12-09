@@ -11,15 +11,17 @@
 // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 // See the License for the specific language governing permissions and
 // limitations under the License.
+
 package indexer
 
 import (
-	"emperror.dev/errors"
 	"fmt"
-	"github.com/je4/utils/v2/pkg/zLogger"
-	"golang.org/x/crypto/ssh"
 	"strings"
 	"sync"
+
+	"emperror.dev/errors"
+	"github.com/je4/utils/v2/pkg/zLogger"
+	"golang.org/x/crypto/ssh"
 )
 
 type SSHConnectionPool struct {

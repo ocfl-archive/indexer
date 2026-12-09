@@ -11,14 +11,16 @@
 // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 // See the License for the specific language governing permissions and
 // limitations under the License.
+
 package indexer
 
 import (
+	"io"
+
 	"emperror.dev/errors"
 	"github.com/je4/utils/v2/pkg/zLogger"
 	"github.com/pkg/sftp"
 	"golang.org/x/crypto/ssh"
-	"io"
 )
 
 type SSHConnection struct {
@@ -65,7 +67,9 @@ func (sc *SSHConnection) Connect() error {
 }
 
 func (sc *SSHConnection) Close() {
-	sc.client.Close()
+	if sc.client != nil {
+		_ = sc.client.Close()
+	}
 }
 
 func (sc *SSHConnection) GetSFTPClient() (*sftp.Client, error) {
@@ -88,13 +92,17 @@ func (sc *SSHConnection) ReadFile(path string, w io.Writer) (int64, error) {
 	if err != nil {
 		return 0, errors.Wrap(err, "unable to create SFTP session")
 	}
-	defer sftpclient.Close()
+	defer func() {
+		_ = sftpclient.Close()
+	}()
 
 	r, err := sftpclient.Open(path)
 	if err != nil {
 		return 0, errors.Wrapf(err, "cannot open remote file %s", path)
 	}
-	defer r.Close()
+	defer func() {
+		_ = r.Close()
+	}()
 	written, err := io.Copy(w, r)
 	if err != nil {
 		return 0, errors.Wrap(err, "cannot copy data")
@@ -107,12 +115,17 @@ func (sc *SSHConnection) WriteFile(path string, r io.Reader) (int64, error) {
 	if err != nil {
 		return 0, errors.Wrap(err, "unable to create SFTP session")
 	}
-	defer sftpclient.Close()
+	defer func() {
+		_ = sftpclient.Close()
+	}()
 
 	w, err := sftpclient.Create(path)
 	if err != nil {
 		return 0, errors.Wrapf(err, "cannot create remote file %s", path)
 	}
+	defer func() {
+		_ = w.Close()
+	}()
 	written, err := io.Copy(w, r)
 	if err != nil {
 		return 0, errors.Wrap(err, "cannot copy data")

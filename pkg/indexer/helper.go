@@ -11,19 +11,16 @@
 // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 // See the License for the specific language governing permissions and
 // limitations under the License.
+
 package indexer
 
 import (
 	"cmp"
 	"encoding/json/jsontext"
-	"fmt"
 	"io"
 	"mime"
-	"net/url"
 	"os"
-	"path/filepath"
 	"regexp"
-	"runtime"
 	"strings"
 
 	"emperror.dev/errors"
@@ -70,7 +67,6 @@ func ClearMime(mimetype string) string {
 			continue
 		}
 		return t
-		break
 	}
 	return mimetype
 
@@ -82,28 +78,6 @@ func FileExists(filename string) bool {
 		return false
 	}
 	return !info.IsDir()
-}
-
-func _getFilePath(uri *url.URL) (string, error) {
-	if uri.Scheme != "file" {
-		return "", errors.New(fmt.Sprintf("invalid url scheme: %s", uri.Scheme))
-	}
-	filename := filepath.Clean(uri.Path)
-	if runtime.GOOS == "windows" {
-		filename = strings.TrimLeft(filename, string(filepath.Separator))
-	}
-	return filename, nil
-}
-
-var regexpDriveLetter = regexp.MustCompile("^([A-Za-z]):/(.*$)")
-
-func pathToWSL(path string) string {
-	matches := regexpDriveLetter.FindStringSubmatch(filepath.ToSlash(path))
-	// no drive letter
-	if matches == nil {
-		return path
-	}
-	return fmt.Sprintf("/mnt/%s/%s", strings.ToLower(matches[1]), matches[2])
 }
 
 func wildCardToRegexp(pattern string) string {

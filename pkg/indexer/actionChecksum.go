@@ -30,7 +30,7 @@ type ActionChecksum struct {
 }
 
 // CanHandle returns true as checksum calculation applies to all file types.
-func (as *ActionChecksum) CanHandle(contentType string, filename string) bool {
+func (as *ActionChecksum) CanHandle(_ string, _ string) bool {
 	return true
 }
 
@@ -53,7 +53,7 @@ func (as *ActionChecksum) GetName() string {
 	return as.name
 }
 
-func (as *ActionChecksum) Stream(ctx context.Context, contentType string, reader io.Reader, filename string) (*ResultV2, error) {
+func (as *ActionChecksum) Stream(ctx context.Context, _ string, reader io.Reader, _ string) (*ResultV2, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -61,10 +61,15 @@ func (as *ActionChecksum) Stream(ctx context.Context, contentType string, reader
 	if err != nil {
 		return nil, errors.Wrapf(err, "cannot create checksum writer")
 	}
+	defer func() {
+		_ = cw.Close()
+	}()
 	if _, err := io.Copy(cw, reader); err != nil {
 		return nil, errors.Wrap(err, "cannot copy stream data")
 	}
-	cw.Close()
+	if err := cw.Close(); err != nil {
+		return nil, errors.Wrap(err, "cannot close checksum writer")
+	}
 	checksums, err := cw.GetChecksums()
 	if err != nil {
 		return nil, errors.Wrap(err, "cannot get checksums")
@@ -85,15 +90,22 @@ func (as *ActionChecksum) DoV2(ctx context.Context, filename string) (*ResultV2,
 	if err != nil {
 		return nil, errors.Wrapf(err, "cannot open file '%s'", filename)
 	}
-	defer reader.Close()
+	defer func() {
+		_ = reader.Close()
+	}()
 	cw, err := checksum.NewChecksumWriter(as.digests)
 	if err != nil {
 		return nil, errors.Wrapf(err, "cannot create checksum writer")
 	}
+	defer func() {
+		_ = cw.Close()
+	}()
 	if _, err := io.Copy(cw, reader); err != nil {
 		return nil, errors.Wrap(err, "cannot copy stream data")
 	}
-	cw.Close()
+	if err := cw.Close(); err != nil {
+		return nil, errors.Wrap(err, "cannot close checksum writer")
+	}
 	checksums, err := cw.GetChecksums()
 	if err != nil {
 		return nil, errors.Wrap(err, "cannot get checksums")

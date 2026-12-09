@@ -11,6 +11,7 @@
 // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 // See the License for the specific language governing permissions and
 // limitations under the License.
+
 package indexer
 
 import (
@@ -39,7 +40,7 @@ type ActionSiegfried struct {
 }
 
 // CanHandle returns true as signature scanning can be attempted for all inputs.
-func (as *ActionSiegfried) CanHandle(contentType string, filename string) bool {
+func (as *ActionSiegfried) CanHandle(_ string, _ string) bool {
 	return true
 }
 
@@ -55,24 +56,19 @@ func NewActionSiegfried(name string, signatureData []byte, mimeMap map[string]st
 	if streamSize > 0 {
 		siegfried.StreamSize(streamSize)
 	}
-	pool := sync.Pool{
-		New: func() interface{} {
-			sf, err := siegfried.LoadReader(bytes.NewBuffer(signatureData))
-			if err != nil {
-				log.Printf("Error instantiating siegfried: %v", err)
-				return nil
-			}
-			return sf
-		},
-	}
 	as := &ActionSiegfried{
-		name: name,
-		//sf:            sf,
-		mimeMap: mimeMap,
-		typeMap: typeMap,
-		//		server:        server,
+		name:          name,
+		mimeMap:       mimeMap,
+		typeMap:       typeMap,
 		signatureData: signatureData,
-		sfPool:        pool,
+	}
+	as.sfPool.New = func() interface{} {
+		sf, err := siegfried.LoadReader(bytes.NewBuffer(signatureData))
+		if err != nil {
+			log.Printf("Error instantiating siegfried: %v", err)
+			return nil
+		}
+		return sf
 	}
 	ad.RegisterAction(as)
 	return as
@@ -90,7 +86,7 @@ func (as *ActionSiegfried) GetName() string {
 	return as.name
 }
 
-func (as *ActionSiegfried) Stream(ctx context.Context, contentType string, reader io.Reader, filename string) (*ResultV2, error) {
+func (as *ActionSiegfried) Stream(ctx context.Context, _ string, reader io.Reader, filename string) (*ResultV2, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -138,7 +134,9 @@ func (as *ActionSiegfried) DoV2(ctx context.Context, filename string) (*ResultV2
 	if err != nil {
 		return nil, errors.Wrapf(err, "cannot open file '%s'", filename)
 	}
-	defer reader.Close()
+	defer func() {
+		_ = reader.Close()
+	}()
 	sf := as.sfPool.Get().(*siegfried.Siegfried)
 	if sf == nil {
 		return nil, errors.New("cannot get siegfried from pool")

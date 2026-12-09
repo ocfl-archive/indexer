@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	yara_x "github.com/VirusTotal/yara-x/go"
+	yarax "github.com/VirusTotal/yara-x/go"
 	"github.com/stretchr/testify/require"
 )
 
@@ -42,7 +42,9 @@ func TestActionYaraXCgo_SourceCompilationAndScan(t *testing.T) {
 	)
 	require.NoError(t, err)
 	require.NotNil(t, ay)
-	defer ay.Close()
+	defer func() {
+		_ = ay.Close()
+	}()
 
 	require.Equal(t, NameYaraX, ay.GetName())
 	require.True(t, ay.CanHandle("text/plain", "test.txt"))
@@ -83,7 +85,7 @@ func TestActionYaraXCgo_SourceCompilationAndScan(t *testing.T) {
 }
 
 func TestActionYaraXCgo_CompiledRules(t *testing.T) {
-	rules, err := yara_x.Compile(sampleYaraRule)
+	rules, err := yarax.Compile(sampleYaraRule)
 	require.NoError(t, err)
 	defer rules.Destroy()
 
@@ -103,7 +105,9 @@ func TestActionYaraXCgo_CompiledRules(t *testing.T) {
 	)
 	require.NoError(t, err)
 	require.NotNil(t, ay)
-	defer ay.Close()
+	defer func() {
+		_ = ay.Close()
+	}()
 
 	res, err := ay.Stream(context.Background(), "text/plain", strings.NewReader("HELLO_YARAX 123"), "test.txt")
 	require.NoError(t, err)
@@ -146,7 +150,9 @@ rule RuleTwo {
 	ay, err := NewActionYaraXFromFiles(NameYaraX, []string{globPattern}, ad, false, 0, 0)
 	require.NoError(t, err)
 	require.NotNil(t, ay)
-	defer ay.Close()
+	defer func() {
+		_ = ay.Close()
+	}()
 
 	// Stream matching both rules
 	content := "prefix PATTERN_ONE and PATTERN_TWO suffix"
@@ -193,7 +199,7 @@ rule CompiledRule {
         $c
 }
 `
-	cr, err := yara_x.Compile(compiledRule)
+	cr, err := yarax.Compile(compiledRule)
 	require.NoError(t, err)
 	defer cr.Destroy()
 
@@ -209,7 +215,9 @@ rule CompiledRule {
 	ay, err := NewActionYaraXFromFiles(NameYaraX, []string{sourcePath, compiledPath}, ad, false, 0, 0)
 	require.NoError(t, err)
 	require.NotNil(t, ay)
-	defer ay.Close()
+	defer func() {
+		_ = ay.Close()
+	}()
 
 	testFile := filepath.Join(tmpDir, "testfile.txt")
 	require.NoError(t, os.WriteFile(testFile, []byte("SOURCE_MATCH and COMPILED_MATCH"), 0644))

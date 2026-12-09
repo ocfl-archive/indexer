@@ -74,21 +74,11 @@ func (v *ResultV2) Merge(r *ResultV2) {
 		return
 	}
 	if len(r.Mimetypes) > 0 {
-		if cap(v.Mimetypes)-len(v.Mimetypes) < len(r.Mimetypes) {
-			newMimes := make([]string, len(v.Mimetypes), len(v.Mimetypes)+len(r.Mimetypes))
-			copy(newMimes, v.Mimetypes)
-			v.Mimetypes = newMimes
-		}
 		v.Mimetypes = append(v.Mimetypes, r.Mimetypes...)
 		slices.Sort(v.Mimetypes)
 		v.Mimetypes = slices.Compact(v.Mimetypes)
 	}
 	if len(r.Pronoms) > 0 {
-		if cap(v.Pronoms)-len(v.Pronoms) < len(r.Pronoms) {
-			newPronoms := make([]string, len(v.Pronoms), len(v.Pronoms)+len(r.Pronoms))
-			copy(newPronoms, v.Pronoms)
-			v.Pronoms = newPronoms
-		}
 		v.Pronoms = append(v.Pronoms, r.Pronoms...)
 		slices.Sort(v.Pronoms)
 		v.Pronoms = slices.Compact(v.Pronoms)

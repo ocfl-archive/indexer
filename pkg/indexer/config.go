@@ -266,8 +266,8 @@ type ConfigMimeWeight struct {
 	Weight int `toml:"weight"`
 }
 
-// IndexerConfig is the main configuration structure for the indexer.
-type IndexerConfig struct {
+// Config is the main configuration structure for the indexer.
+type Config struct {
 	// Enabled indicates whether the indexer is globally active.
 	Enabled bool `toml:"enabled"`
 	// LocalCache indicates whether to use a local cache for files.
@@ -314,8 +314,11 @@ type IndexerConfig struct {
 	MimeRelevance map[string]ConfigMimeWeight `toml:"mimerelevance"`
 }
 
-func GetDefaultConfig() *IndexerConfig {
-	var conf = &IndexerConfig{}
+// IndexerConfig is an alias for Config for backwards compatibility.
+type IndexerConfig = Config
+
+func GetDefaultConfig() *Config {
+	var conf = &Config{}
 	if _, err := toml.Decode(data.DefaultConfig, conf); err != nil {
 		log.Fatalln("Error decoding default config: ", err)
 	}

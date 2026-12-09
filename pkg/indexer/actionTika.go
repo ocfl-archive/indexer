@@ -11,11 +11,12 @@
 // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 // See the License for the specific language governing permissions and
 // limitations under the License.
+
 package indexer
 
 import (
 	"context"
-	json "encoding/json/v2"
+	"encoding/json/v2"
 	"fmt"
 	"io"
 	"math"
@@ -42,7 +43,7 @@ type ActionTika struct {
 }
 
 // CanHandle checks if the content type matches the include/exclude regex filters.
-func (at *ActionTika) CanHandle(contentType string, filename string) bool {
+func (at *ActionTika) CanHandle(contentType string, _ string) bool {
 	if at.regexpMime != nil && !at.regexpMime.MatchString(contentType) {
 		return false
 	}
@@ -54,7 +55,7 @@ func (at *ActionTika) CanHandle(contentType string, filename string) bool {
 
 // NewActionTika creates and registers a new ActionTika instance.
 func NewActionTika(name, uri string, timeout time.Duration, regexpMime, regexpMimeNot, field string, online bool, ad *ActionDispatcher) Action {
-	var caps ActionCapability = ACTFILEHEAD
+	var caps = ACTFILEHEAD
 	if online {
 		caps |= ACTALLPROTO
 	}
@@ -105,7 +106,9 @@ func (at *ActionTika) Stream(ctx context.Context, contentType string, reader io.
 	if err != nil {
 		return nil, errors.Wrapf(err, "error in tika request - %v", at.url)
 	}
-	defer tresp.Body.Close()
+	defer func() {
+		_ = tresp.Body.Close()
+	}()
 	bodyBytes, err := io.ReadAll(tresp.Body)
 	if err != nil {
 		return nil, errors.Wrapf(err, "error reading body - %v", at.url)
@@ -158,7 +161,9 @@ func (at *ActionTika) DoV2(ctx context.Context, filename string) (*ResultV2, err
 	if err != nil {
 		return nil, errors.Wrapf(err, "cannot open file '%s'", filename)
 	}
-	defer reader.Close()
+	defer func() {
+		_ = reader.Close()
+	}()
 	client := &http.Client{}
 	reqCtx, cancel := context.WithTimeout(ctx, at.timeout)
 	defer cancel()
@@ -173,7 +178,9 @@ func (at *ActionTika) DoV2(ctx context.Context, filename string) (*ResultV2, err
 	if err != nil {
 		return nil, errors.Wrapf(err, "error in tika request - %v", at.url)
 	}
-	defer tresp.Body.Close()
+	defer func() {
+		_ = tresp.Body.Close()
+	}()
 	bodyBytes, err := io.ReadAll(tresp.Body)
 	if err != nil {
 		return nil, errors.Wrapf(err, "error reading body - %v", at.url)

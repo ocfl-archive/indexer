@@ -40,16 +40,16 @@ func (idx *Indexer) IndexContext(ctx context.Context, fsys fs.FS, path string, r
 	idxRead, idxWrite := io.Pipe()
 	csw, err := checksum.NewChecksumWriter(digestAlgs, io.MultiWriter(idxWrite, writer))
 	if err != nil {
-		idxWrite.Close()
-		fp.Close()
+		_ = idxWrite.Close()
+		_ = fp.Close()
 		return nil, nil, errors.Wrapf(err, "cannot create ChecksumWriter for digests %v", digestAlgs)
 	}
 
 	go func() {
 		defer func() {
-			csw.Close()
-			idxWrite.Close()
-			fp.Close()
+			_ = csw.Close()
+			_ = idxWrite.Close()
+			_ = fp.Close()
 		}()
 		_, err := io.Copy(csw, fp)
 		if err != nil {

@@ -15,17 +15,18 @@ package main
 
 import (
 	"archive/zip"
-	"emperror.dev/errors"
 	"encoding/csv"
-	json "encoding/json/v2"
+	"encoding/json/v2"
 	"flag"
 	"fmt"
-	badger "github.com/dgraph-io/badger/v4"
-	"github.com/golang/snappy"
-	"github.com/hooklift/iso9660"
 	"io"
 	"os"
 	"strings"
+
+	"emperror.dev/errors"
+	"github.com/dgraph-io/badger/v4"
+	"github.com/golang/snappy"
+	"github.com/hooklift/iso9660"
 )
 
 const NSRL2BADGER = "nsrl2badger v0.2, info-age GmbH Basel"
@@ -109,11 +110,11 @@ func copyCSV(indexField string, db *badger.DB, freader io.Reader, ignore []int, 
 					if !checkonly {
 						item, err := txn.Get([]byte(daKey))
 						if err != nil {
-							if err != badger.ErrKeyNotFound {
+							if !errors.Is(err, badger.ErrKeyNotFound) {
 								return errors.Wrapf(err, "cannot get key %s", daKey)
 							}
 						} else {
-							item.Value(func(val []byte) error {
+							if err := item.Value(func(val []byte) error {
 								dec, err := snappy.Decode(nil, val)
 								if err != nil {
 									return errors.Wrapf(err, "cannot decode %s", val)
@@ -126,7 +127,9 @@ func copyCSV(indexField string, db *badger.DB, freader io.Reader, ignore []int, 
 								_list := appendIfNotExists(_list0, ds...)
 								d[daKey] = _list
 								return nil
-							})
+							}); err != nil {
+								return err
+							}
 						}
 					}
 				}
@@ -196,15 +199,26 @@ func isoZip(isoFile, badgerFolder, fileFile, osFile, mfgFile, prodFile, checksum
 	if err != nil {
 		return errors.Wrapf(err, "cannot open badger database")
 	}
-	defer db.Close()
+	defer func() {
+		if err := db.Close(); err != nil {
+			fmt.Printf("error closing database: %v\n", err)
+		}
+	}()
 
 	image, err := os.Open(isoFile)
 	if err != nil {
 		return errors.Wrapf(err, "cannot open iso file %s", isoFile)
 	}
-	defer image.Close()
+	defer func() {
+		if err := image.Close(); err != nil {
+			fmt.Printf("error closing iso file: %v\n", err)
+		}
+	}()
 
 	reader, err := iso9660.NewReader(image)
+	if err != nil {
+		return errors.Wrapf(err, "cannot create iso9660 reader for %s", isoFile)
+	}
 	for {
 		fi, err := reader.Next()
 		if err == io.EOF {
@@ -239,11 +253,15 @@ func isoZip(isoFile, badgerFolder, fileFile, osFile, mfgFile, prodFile, checksum
 				fr, err := fi.Open()
 				if err != nil {
 					fmt.Printf("cannot open zip content %s/%s\n", f.Name(), fi.Name)
+					continue
 				}
 				if err := copyCSV(strings.ToUpper(checksum), db, fr, []int{0, 1, 2}, checkonly); err != nil {
+					_ = fr.Close()
 					return errors.Wrapf(err, "cannot copy file csv %s", fi.Name)
 				}
-				fr.Close()
+				if err := fr.Close(); err != nil {
+					fmt.Printf("cannot close zip content %s/%s: %v\n", f.Name(), fi.Name, err)
+				}
 			}
 
 		case osFile:
@@ -309,13 +327,21 @@ func zipTxt(zipFile, badgerFolder, fileFile, osFile, mfgFile, prodFile, checksum
 	if err != nil {
 		return errors.Wrapf(err, "cannot open badger database")
 	}
-	defer db.Close()
+	defer func() {
+		if err := db.Close(); err != nil {
+			fmt.Printf("error closing database: %v\n", err)
+		}
+	}()
 
 	reader, err := zip.OpenReader(zipFile)
 	if err != nil {
 		return errors.Wrapf(err, "cannot open zip file %s", zipFile)
 	}
-	defer reader.Close()
+	defer func() {
+		if err := reader.Close(); err != nil {
+			fmt.Printf("error closing zip reader: %v\n", err)
+		}
+	}()
 	//	reader, err := iso9660.NewReader(image)
 	for _, f := range reader.File {
 		fname := strings.TrimPrefix(strings.ToLower(f.Name), "rds_modernm")
@@ -329,17 +355,23 @@ func zipTxt(zipFile, badgerFolder, fileFile, osFile, mfgFile, prodFile, checksum
 				return errors.Wrapf(err, "cannot open %s", f.Name)
 			}
 			if err := copyCSV(strings.ToUpper(checksum), db, freader, []int{0, 1, 2}, checkonly); err != nil {
-				freader.Close()
+				_ = freader.Close()
 				return errors.Wrapf(err, "cannot copy file csv %s", f.Name)
 			}
-			freader.Close()
+			if err := freader.Close(); err != nil {
+				return errors.Wrapf(err, "cannot close file %s", f.Name)
+			}
 		case osFile:
 			freader, err := f.Open()
 			if err != nil {
 				return errors.Wrapf(err, "cannot open %s", f.Name)
 			}
 			if err := copyCSV("", db, freader, []int{0}, checkonly); err != nil {
+				_ = freader.Close()
 				return errors.Wrapf(err, "cannot copy os csv %s", f.Name)
+			}
+			if err := freader.Close(); err != nil {
+				return errors.Wrapf(err, "cannot close file %s", f.Name)
 			}
 		case mfgFile:
 			/*
@@ -352,7 +384,11 @@ func zipTxt(zipFile, badgerFolder, fileFile, osFile, mfgFile, prodFile, checksum
 				return errors.Wrapf(err, "cannot open %s", f.Name)
 			}
 			if err := copyCSV("", db, freader, []int{0}, checkonly); err != nil {
+				_ = freader.Close()
 				return errors.Wrapf(err, "cannot copy mfg csv %s", f.Name)
+			}
+			if err := freader.Close(); err != nil {
+				return errors.Wrapf(err, "cannot close file %s", f.Name)
 			}
 		case prodFile:
 			freader, err := f.Open()
@@ -360,7 +396,11 @@ func zipTxt(zipFile, badgerFolder, fileFile, osFile, mfgFile, prodFile, checksum
 				return errors.Wrapf(err, "cannot open %s", f.Name)
 			}
 			if err := copyCSV("", db, freader, []int{0}, checkonly); err != nil {
+				_ = freader.Close()
 				return errors.Wrapf(err, "cannot copy prod csv %s", f.Name)
+			}
+			if err := freader.Close(); err != nil {
+				return errors.Wrapf(err, "cannot close file %s", f.Name)
 			}
 		}
 	}
@@ -390,14 +430,14 @@ func main() {
 			*fileFile = "/nsrlfile.txt"
 		}
 		if err := zipTxt(*zipFile, *badgerFolder, *fileFile, *osFile, *mfgFile, *prodFile, *checkSum, *noFile, *checkOnly); err != nil {
-			fmt.Sprintf("Error: %v", err)
+			fmt.Printf("Error: %v\n", err)
 		}
 	} else if *isoFile != "" {
 		if *fileFile == "" {
 			*fileFile = "/nsrlfile.zip"
 		}
 		if err := isoZip(*isoFile, *badgerFolder, *fileFile, *osFile, *mfgFile, *prodFile, strings.ToUpper(*checkSum), *noFile, *checkOnly); err != nil {
-			fmt.Sprintf("Error: %v", err)
+			fmt.Printf("Error: %v\n", err)
 		}
 	}
 }

@@ -5,4 +5,4 @@ import (
 )
 
 //go:embed siegfried/default.sig errors.toml
-var InternalFS embed.FS
+var FS embed.FS

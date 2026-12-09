@@ -11,17 +11,19 @@
 // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 // See the License for the specific language governing permissions and
 // limitations under the License.
+
 package indexer
 
 import (
-	"emperror.dev/errors"
 	"fmt"
-	"github.com/je4/utils/v2/pkg/zLogger"
-	"golang.org/x/crypto/ssh"
-	"golang.org/x/crypto/ssh/knownhosts"
 	"io"
 	"net/url"
 	"os"
+
+	"emperror.dev/errors"
+	"github.com/je4/utils/v2/pkg/zLogger"
+	"golang.org/x/crypto/ssh"
+	"golang.org/x/crypto/ssh/knownhosts"
 )
 
 type SFTP struct {
@@ -94,12 +96,14 @@ func (s *SFTP) Get(uri url.URL, w io.Writer) (int64, error) {
 	return written, nil
 }
 
-func (s *SFTP) GetFile(uri url.URL, user string, target string) (int64, error) {
+func (s *SFTP) GetFile(uri url.URL, _ string, target string) (int64, error) {
 	f, err := os.Create(target)
 	if err != nil {
 		return 0, errors.Wrapf(err, "cannot create file %s", target)
 	}
-	defer f.Close()
+	defer func() {
+		_ = f.Close()
+	}()
 	return s.Get(uri, f)
 }
 
@@ -108,7 +112,9 @@ func (s *SFTP) PutFile(uri url.URL, user string, source string) (int64, error) {
 	if err != nil {
 		return 0, errors.Wrapf(err, "cannot open file %s", source)
 	}
-	defer f.Close()
+	defer func() {
+		_ = f.Close()
+	}()
 	return s.Put(uri, user, f)
 }
 

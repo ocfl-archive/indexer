@@ -98,7 +98,7 @@ func (as *ActionXML) getElement(elem string) map[string]ConfigXMLFormat {
 	}
 	return result
 }
-func (as *ActionXML) Stream(ctx context.Context, contentType string, reader io.Reader, filename string) (*ResultV2, error) {
+func (as *ActionXML) Stream(ctx context.Context, _ string, reader io.Reader, _ string) (*ResultV2, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -106,7 +106,7 @@ func (as *ActionXML) Stream(ctx context.Context, contentType string, reader io.R
 	result.Mimetypes = []string{"application/xml"}
 	result.Mimetype = "application/xml"
 	//elements := maps.Keys(as.format)
-	elements := []string{}
+	var elements []string
 	for _, value := range as.format {
 		elements = append(elements, strings.ToLower(value.Element))
 	}
@@ -160,9 +160,6 @@ func (as *ActionXML) Stream(ctx context.Context, contentType string, reader io.R
 						break
 					}
 				}
-				if found {
-					break
-				}
 			}
 			if found {
 				break
@@ -177,7 +174,9 @@ func (as *ActionXML) DoV2(ctx context.Context, filename string) (*ResultV2, erro
 	if err != nil {
 		return nil, errors.Wrapf(err, "cannot open file '%s'", filename)
 	}
-	defer reader.Close()
+	defer func() {
+		_ = reader.Close()
+	}()
 	return as.Stream(ctx, "", reader, filename)
 }
 

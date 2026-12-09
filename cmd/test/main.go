@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"crypto/tls"
 	"flag"
 	"io"
@@ -37,7 +38,11 @@ func main() {
 		if err != nil {
 			log.Fatalf("cannot create client loader: %v", err)
 		}
-		defer loggerLoader.Close()
+		defer func(c io.Closer) {
+			if err := c.Close(); err != nil {
+				log.Printf("cannot close logger loader: %v", err)
+			}
+		}(loggerLoader)
 	}
 
 	_logger, _logstash, _logfile, err := ublogger.CreateUbMultiLoggerTLS(conf.Log.Level, conf.Log.File,
@@ -50,10 +55,18 @@ func main() {
 		log.Fatalf("cannot create logger: %v", err)
 	}
 	if _logstash != nil {
-		defer _logstash.Close()
+		defer func(c io.Closer) {
+			if err := c.Close(); err != nil {
+				log.Printf("cannot close logstash: %v", err)
+			}
+		}(_logstash)
 	}
 	if _logfile != nil {
-		defer _logfile.Close()
+		defer func(c io.Closer) {
+			if err := c.Close(); err != nil {
+				log.Printf("cannot close logfile: %v", err)
+			}
+		}(_logfile)
 	}
 
 	l2 := _logger.With().Timestamp().Str("host", hostname).Logger() //.Output(output)
@@ -105,12 +118,16 @@ func main() {
 		if err != nil {
 			logger.Fatal().Err(err).Msgf("cannot open %s/%s", folder, file.Name())
 		}
-		result, err := ad.ActionDispatcher().Stream(fp, []string{file.Name()}, []string{indexer.NameSiegfried, indexer.NameXML, indexer.NameIdentify, indexer.NameFFProbe, indexer.NameChecksum})
+		result, err := ad.ActionDispatcher().StreamContext(context.Background(), fp, []string{file.Name()}, []string{indexer.NameSiegfried, indexer.NameXML, indexer.NameIdentify, indexer.NameFFProbe, indexer.NameChecksum})
 		if err != nil {
-			fp.Close()
+			if closeErr := fp.Close(); closeErr != nil {
+				logger.Error().Err(closeErr).Msg("cannot close file")
+			}
 			logger.Fatal().Err(err).Msgf("cannot index %s/%s", folder, file.Name())
 		}
-		fp.Close()
+		if closeErr := fp.Close(); closeErr != nil {
+			logger.Error().Err(closeErr).Msg("cannot close file")
+		}
 		logger.Info().Msgf("%s::%s - %s - %s - w:%v h:%v - %v", result.Type, result.Subtype, result.Mimetype, result.Pronom, result.Width, result.Height, result.Checksum)
 	}
 }

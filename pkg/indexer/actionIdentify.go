@@ -33,21 +33,21 @@ type ActionIdentify struct {
 	mimeMap  map[string]string
 }
 
-func (ai *ActionIdentify) DoV2(ctx context.Context, filename string) (*ResultV2, error) {
+func (ai *ActionIdentify) DoV2(_ context.Context, _ string) (*ResultV2, error) {
 	//TODO implement me
 	panic("implement me")
 }
 
-func (ai *ActionIdentify) CanHandle(contentType string, filename string) bool {
+func (ai *ActionIdentify) CanHandle(contentType string, _ string) bool {
 	return regexIdentifyMime.MatchString(contentType)
 }
 
-func (ai *ActionIdentify) Stream(ctx context.Context, contentType string, reader io.Reader, filename string) (*ResultV2, error) {
+func (ai *ActionIdentify) Stream(_ context.Context, _ string, _ io.Reader, _ string) (*ResultV2, error) {
 	return nil, errors.New("identify actions does not support streaming")
 }
 
 func NewActionIdentify(name, identify, convert string, wsl bool, timeout time.Duration, online bool, ad *ActionDispatcher) Action {
-	var caps ActionCapability = ACTFILEHEAD
+	var caps = ACTFILEHEAD
 	if online {
 		caps |= ACTALLPROTO
 	}

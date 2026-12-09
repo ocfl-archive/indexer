@@ -28,13 +28,13 @@ import (
 	"time"
 
 	"emperror.dev/errors"
-	yara_x "github.com/VirusTotal/yara-x/go"
+	yarax "github.com/VirusTotal/yara-x/go"
 )
 
 // ActionYaraX executes YARA-X rule matching using the in-process YARA-X library engine.
 type ActionYaraX struct {
 	name                 string
-	rules                []*yara_x.Rules
+	rules                []*yarax.Rules
 	scannerPool          sync.Pool
 	fastScan             bool
 	timeout              time.Duration
@@ -43,7 +43,7 @@ type ActionYaraX struct {
 
 // LoadYaraXRulesFromFiles loads, compiles, or deserializes YARA-X rules from a list of file paths or glob patterns.
 // It automatically detects whether files are source rules (.yar, .yara) or compiled rules (.yrc) based on extension.
-func LoadYaraXRulesFromFiles(patterns []string) ([]*yara_x.Rules, error) {
+func LoadYaraXRulesFromFiles(patterns []string) ([]*yarax.Rules, error) {
 	var resolvedFiles []string
 	seenFiles := make(map[string]bool)
 
@@ -108,7 +108,7 @@ func LoadYaraXRulesFromFiles(patterns []string) ([]*yara_x.Rules, error) {
 
 	// 1. Compile all source files into a single unified Rules set for maximum performance
 	if len(sourceFiles) > 0 {
-		compiler, err := yara_x.NewCompiler()
+		compiler, err := yarax.NewCompiler()
 		if err != nil {
 			cleanupLoaded()
 			return nil, errors.Wrap(err, "failed to initialize yara-x compiler")
@@ -121,7 +121,7 @@ func LoadYaraXRulesFromFiles(patterns []string) ([]*yara_x.Rules, error) {
 				cleanupLoaded()
 				return nil, errors.Wrapf(err, "cannot read yara-x source rule file '%s'", sf)
 			}
-			if err := compiler.AddSource(string(content), yara_x.WithOrigin(sf)); err != nil {
+			if err := compiler.AddSource(string(content), yarax.WithOrigin(sf)); err != nil {
 				compiler.Destroy()
 				cleanupLoaded()
 				return nil, errors.Wrapf(err, "failed to compile yara-x source rule file '%s'", sf)
@@ -144,7 +144,7 @@ func LoadYaraXRulesFromFiles(patterns []string) ([]*yara_x.Rules, error) {
 			cleanupLoaded()
 			return nil, errors.Wrapf(err, "cannot read compiled yara-x rule file '%s'", cf)
 		}
-		cr, err := yara_x.ReadFrom(bytes.NewReader(data))
+		cr, err := yarax.ReadFrom(bytes.NewReader(data))
 		if err != nil {
 			cleanupLoaded()
 			return nil, errors.Wrapf(err, "failed to deserialize compiled yara-x rule file '%s'", cf)
@@ -186,28 +186,28 @@ func NewActionYaraX(
 		return nil, errors.New("empty yara-x rules data provided")
 	}
 
-	var rules *yara_x.Rules
+	var rules *yarax.Rules
 	var err error
 
 	if compiled {
-		rules, err = yara_x.ReadFrom(bytes.NewReader(rulesData))
+		rules, err = yarax.ReadFrom(bytes.NewReader(rulesData))
 		if err != nil {
 			return nil, errors.Wrap(err, "failed to deserialize compiled yara-x rules")
 		}
 	} else {
-		rules, err = yara_x.Compile(string(rulesData))
+		rules, err = yarax.Compile(string(rulesData))
 		if err != nil {
 			return nil, errors.Wrap(err, "failed to compile yara-x rules source")
 		}
 	}
 
-	return NewActionYaraXWithRules(name, []*yara_x.Rules{rules}, ad, fastScan, timeout, maxMatchesPerPattern)
+	return NewActionYaraXWithRules(name, []*yarax.Rules{rules}, ad, fastScan, timeout, maxMatchesPerPattern)
 }
 
 // NewActionYaraXWithRule creates and registers an ActionYaraX instance with a single compiled Rules instance.
 func NewActionYaraXWithRule(
 	name string,
-	rule *yara_x.Rules,
+	rule *yarax.Rules,
 	ad *ActionDispatcher,
 	fastScan bool,
 	timeout time.Duration,
@@ -216,13 +216,13 @@ func NewActionYaraXWithRule(
 	if rule == nil {
 		return nil, errors.New("nil yara-x rules provided")
 	}
-	return NewActionYaraXWithRules(name, []*yara_x.Rules{rule}, ad, fastScan, timeout, maxMatchesPerPattern)
+	return NewActionYaraXWithRules(name, []*yarax.Rules{rule}, ad, fastScan, timeout, maxMatchesPerPattern)
 }
 
 // NewActionYaraXWithRules creates and registers an ActionYaraX instance with one or more compiled Rules sets.
 func NewActionYaraXWithRules(
 	name string,
-	rules []*yara_x.Rules,
+	rules []*yarax.Rules,
 	ad *ActionDispatcher,
 	fastScan bool,
 	timeout time.Duration,
@@ -247,9 +247,9 @@ func NewActionYaraXWithRules(
 
 	ay.scannerPool = sync.Pool{
 		New: func() any {
-			scanners := make([]*yara_x.Scanner, len(ay.rules))
+			scanners := make([]*yarax.Scanner, len(ay.rules))
 			for i, r := range ay.rules {
-				scanner := yara_x.NewScanner(r)
+				scanner := yarax.NewScanner(r)
 				if ay.fastScan {
 					scanner.FastScan(true)
 				}
@@ -271,7 +271,7 @@ func NewActionYaraXWithRules(
 	return ay, nil
 }
 
-func (ay *ActionYaraX) CanHandle(contentType string, filename string) bool {
+func (ay *ActionYaraX) CanHandle(_ string, _ string) bool {
 	return true
 }
 
@@ -302,7 +302,7 @@ func (ay *ActionYaraX) DoV2(ctx context.Context, filename string) (*ResultV2, er
 		return nil, err
 	}
 
-	scanners, ok := ay.scannerPool.Get().([]*yara_x.Scanner)
+	scanners, ok := ay.scannerPool.Get().([]*yarax.Scanner)
 	if !ok || len(scanners) == 0 {
 		return nil, errors.New("cannot obtain yara-x scanner from pool")
 	}
@@ -326,7 +326,7 @@ func (ay *ActionYaraX) DoV2(ctx context.Context, filename string) (*ResultV2, er
 	return result, nil
 }
 
-func (ay *ActionYaraX) Stream(ctx context.Context, contentType string, reader io.Reader, filename string) (*ResultV2, error) {
+func (ay *ActionYaraX) Stream(ctx context.Context, _ string, reader io.Reader, filename string) (*ResultV2, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -336,7 +336,7 @@ func (ay *ActionYaraX) Stream(ctx context.Context, contentType string, reader io
 		return nil, errors.Wrapf(err, "cannot read stream for %s", filename)
 	}
 
-	scanners, ok := ay.scannerPool.Get().([]*yara_x.Scanner)
+	scanners, ok := ay.scannerPool.Get().([]*yarax.Scanner)
 	if !ok || len(scanners) == 0 {
 		return nil, errors.New("cannot obtain yara-x scanner from pool")
 	}
@@ -360,7 +360,7 @@ func (ay *ActionYaraX) Stream(ctx context.Context, contentType string, reader io
 	return result, nil
 }
 
-func (ay *ActionYaraX) appendScanResults(result *ResultV2, allMatches *[]YaraXRuleMatch, scanResults *yara_x.ScanResults) {
+func (ay *ActionYaraX) appendScanResults(result *ResultV2, allMatches *[]YaraXRuleMatch, scanResults *yarax.ScanResults) {
 	if scanResults == nil {
 		return
 	}

@@ -2,6 +2,7 @@ package indexer
 
 import (
 	"encoding/xml"
+
 	"github.com/ocfl-archive/indexer/v3/data"
 )
 
@@ -28,19 +29,7 @@ type MIME struct {
 
 type DataType string
 
-const (
-	Byte   DataType = "byte"
-	Long   DataType = "long"
-	Short  DataType = "short"
-	String DataType = "string"
-)
-
 type Endian string
-
-const (
-	LSB Endian = "LSB"
-	MSB Endian = "MSB"
-)
 
 func GetMagickMime() ([]MIME, error) {
 	var mime = MimeBase{

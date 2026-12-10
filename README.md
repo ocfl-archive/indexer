@@ -116,8 +116,11 @@ graph TB
 git clone https://github.com/ocfl-archive/indexer.git
 cd indexer
 
-# Build the CLI utility
+# Build the standard CLI utility
 go build -o identify ./cmd/identify
+
+# Build CLI utility with native YARA-X support (requires CGO and build tag 'yarax')
+go build -tags yarax -o identify ./cmd/identify
 ```
 
 ### 2. Run Format Identification
@@ -173,6 +176,7 @@ Comprehensive documentation is available in the [`docs/`](docs/) directory:
 - **[Go API Guide](docs/api.md)**: Guide on embedding `indexer` in Go applications and implementing custom actions.
 - **Individual Action Documentation**:
   - [Siegfried Action](docs/actions/siegfried.md)
+  - [YARA-X Action](docs/actions/yarax.md)
   - [XML Action](docs/actions/xml.md)
   - [JSON Action](docs/actions/json.md)
   - [Checksum Action](docs/actions/checksum.md)

@@ -160,4 +160,4 @@ The action populates `ResultV2` with:
 1. **Precompiled Rules (`.yrc`)**: For large or complex rule sets, compile them ahead of time using `yr compile` into `.yrc` binary bundles. Loading precompiled rules significantly decreases startup time and eliminates compilation overhead.
 2. **Scanner Pooling**: Reusing scanners via `sync.Pool` minimizes allocations during parallel fan-out processing across heavy streaming workloads.
 3. **Fast-Scan Mode**: Enable `fastscan = true` if only rule hit detection (and not exhaustive pattern match offsets) is required.
-4. **CGO Requirement**: YARA-X utilizes CGO bindings to interface with the native library. When built without CGO (`!cgo`), a stub fallback is used.
+4. **Build Tag & CGO Requirement**: YARA-X utilizes CGO bindings to interface with the native library and requires CGO enabled along with the `yarax` compiler build tag (e.g. `go build -tags yarax`). When built without CGO or without the `yarax` build tag (`!(cgo && yarax)`), a stub fallback is used.

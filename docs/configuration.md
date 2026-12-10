@@ -90,6 +90,8 @@ Subtype = "epub"
 ### 3. `[Indexer.YaraX]`
 Configures in-process YARA-X rule matching and pattern-based format identification.
 
+> **Note**: YARA-X requires CGO and the `yarax` compiler build tag (e.g. `go build -tags yarax`). If `Indexer.YaraX.enabled = true` is configured in a binary compiled without the `yarax` build tag or without CGO, initialization will return `ErrYaraXCgoRequired`.
+
 ```toml
 [Indexer.YaraX]
 enabled = true

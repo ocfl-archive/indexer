@@ -8,6 +8,16 @@ This guide covers the command-line binaries bundled with the repository: `identi
 
 The `identify` tool runs the configured indexer pipeline against an input file and outputs the resulting metadata and format identification JSON.
 
+### Building `identify`
+
+```bash
+# Standard build without YARA-X
+go build -o identify ./cmd/identify
+
+# Build with native YARA-X support (requires CGO and build tag 'yarax')
+go build -tags yarax -o identify ./cmd/identify
+```
+
 ```mermaid
 flowchart LR
     A[Input File: -in] --> B[identify binary]

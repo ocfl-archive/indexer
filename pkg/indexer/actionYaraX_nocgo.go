@@ -1,4 +1,4 @@
-//go:build !cgo
+//go:build !(cgo && yarax)
 
 // Copyright 2024 Juergen Enge, info-age GmbH, Basel. All rights reserved.
 //
@@ -24,15 +24,15 @@ import (
 	"emperror.dev/errors"
 )
 
-// ErrYaraXCgoRequired is returned when YARA-X action is initialized in a non-CGO environment.
-var ErrYaraXCgoRequired = errors.New("yara-x library action requires CGO and libyara_x support")
+// ErrYaraXCgoRequired is returned when YARA-X action is initialized in an environment without CGO or without the yarax build tag.
+var ErrYaraXCgoRequired = errors.New("yara-x library action requires CGO, libyara_x support and build tag 'yarax'")
 
-// ActionYaraX is the fallback stub for environments without CGO.
+// ActionYaraX is the fallback stub for environments without CGO or without the yarax build tag.
 type ActionYaraX struct {
 	name string
 }
 
-// NewActionYaraX returns an error when built without CGO.
+// NewActionYaraX returns an error when built without CGO or without the yarax build tag.
 func NewActionYaraX(
 	name string,
 	rulesData []byte,

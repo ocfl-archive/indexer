@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && yarax
 
 // Copyright 2024 Juergen Enge, info-age GmbH, Basel. All rights reserved.
 //
@@ -96,7 +96,7 @@ func LoadYaraXRulesFromFiles(patterns []string) ([]*yarax.Rules, error) {
 		}
 	}
 
-	var loadedRules []*yara_x.Rules
+	var loadedRules []*yarax.Rules
 	cleanupLoaded := func() {
 		for _, r := range loadedRules {
 			if r != nil {

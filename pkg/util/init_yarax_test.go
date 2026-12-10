@@ -56,8 +56,8 @@ rule DummyRule {
 		defer closer.Close()
 	}
 
-	// On non-CGO platforms/builds, YaraX will fail with ErrYaraXCgoRequired
-	// On CGO platforms, it will succeed and register NameYaraX in actions
+	// On platforms/builds without CGO or without yarax tag, YaraX will fail with ErrYaraXCgoRequired
+	// When built with CGO and yarax tag, it will succeed and register NameYaraX in actions
 	if err != nil {
 		require.ErrorIs(t, err, indexer.ErrYaraXCgoRequired)
 	} else {

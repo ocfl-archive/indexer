@@ -10,6 +10,16 @@ This guide describes how to embed and use `indexer` as a Go library within your 
 go get github.com/ocfl-archive/indexer/v3
 ```
 
+### Compiler Build Tag for YARA-X
+
+When utilizing the in-process `YaraX` action within your application, ensure CGO is enabled and compile your application with the `yarax` build tag:
+
+```bash
+go build -tags yarax .
+```
+
+If built without the `yarax` build tag or without CGO, `indexer` uses a fallback stub and `InitIndexer` will return `ErrYaraXCgoRequired` when `IndexerConfig.YaraX.Enabled` is set to `true`.
+
 ---
 
 ## Basic Indexing Example

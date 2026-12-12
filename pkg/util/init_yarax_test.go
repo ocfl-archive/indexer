@@ -14,7 +14,7 @@ import (
 func TestInitIndexer_YaraX_Disabled(t *testing.T) {
 	l := zerolog.New(os.Stderr)
 	var logger zLogger.ZLogger = &l
-	conf := &indexer.IndexerConfig{
+	conf := &indexer.Config{
 		YaraX: indexer.ConfigYaraX{
 			Enabled: false,
 		},
@@ -44,7 +44,7 @@ rule DummyRule {
 
 	l := zerolog.New(os.Stderr)
 	var logger zLogger.ZLogger = &l
-	conf := &indexer.IndexerConfig{
+	conf := &indexer.Config{
 		YaraX: indexer.ConfigYaraX{
 			Enabled:    true,
 			RulesFiles: []string{ruleFile},

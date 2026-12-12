@@ -29,6 +29,7 @@ type FileMapper struct {
 	mapping map[string]string
 }
 
+//goland:noinspection GoUnusedExportedFunction
 func NewFileMapper(mapping map[string]string) *FileMapper {
 	return &FileMapper{mapping: mapping}
 }

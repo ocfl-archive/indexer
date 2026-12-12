@@ -32,6 +32,7 @@ type SFTP struct {
 	pool   *SSHConnectionPool
 }
 
+//goland:noinspection GoUnusedExportedFunction
 func NewSFTP(PrivateKey []string, Password, KnownHosts string, log zLogger.ZWrapper) (*SFTP, error) {
 	var signer []ssh.Signer
 

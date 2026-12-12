@@ -29,20 +29,20 @@ import (
 
 	"emperror.dev/errors"
 	"github.com/BurntSushi/toml"
-	"github.com/je4/utils/v2/pkg/config"
 	"github.com/je4/utils/v2/pkg/stashconfig"
 	"github.com/je4/utils/v2/pkg/zLogger"
 	"github.com/ocfl-archive/indexer/v3/pkg/indexer"
 	"github.com/rs/zerolog"
+	"go.ub.unibas.ch/config/pkg/types"
 )
 
 type Config struct {
-	Indexer *indexer.IndexerConfig
+	Indexer *indexer.Config
 	Log     stashconfig.Config `toml:"log"`
 }
 
-func OptimizeConfig(conf *indexer.IndexerConfig, logger zLogger.ZLogger) (config.MiniConfig, error) {
-	miniConfig := config.MiniConfig{}
+func OptimizeConfig(conf *indexer.Config, logger zLogger.ZLogger) (types.MiniConfig, error) {
+	miniConfig := types.MiniConfig{}
 	if logger == nil {
 		l := zerolog.New(zerolog.NewConsoleWriter())
 		logger = &l
@@ -159,9 +159,10 @@ func OptimizeConfig(conf *indexer.IndexerConfig, logger zLogger.ZLogger) (config
 	return miniConfig, nil
 }
 
+//goland:noinspection GoUnusedExportedFunction
 func LoadConfig(tomlBytes []byte) (*Config, error) {
 	var conf = &Config{
-		Indexer: &indexer.IndexerConfig{},
+		Indexer: &indexer.Config{},
 		Log: stashconfig.Config{
 			Level: "ERROR",
 		},

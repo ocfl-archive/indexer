@@ -46,6 +46,7 @@ func (ai *ActionIdentify) Stream(_ context.Context, _ string, _ io.Reader, _ str
 	return nil, errors.New("identify actions does not support streaming")
 }
 
+//goland:noinspection GoUnusedExportedFunction
 func NewActionIdentify(name, identify, convert string, wsl bool, timeout time.Duration, online bool, ad *ActionDispatcher) Action {
 	var caps = ACTFILEHEAD
 	if online {
@@ -67,8 +68,8 @@ func NewActionIdentify(name, identify, convert string, wsl bool, timeout time.Du
 					ai.mimeMap[m.Type] = *m.Acronym
 				} else {
 					m.Type = strings.ToLower(m.Type)
-					if strings.HasPrefix(m.Type, "image/") {
-						t := strings.TrimPrefix(m.Type, "image/")
+					if after, ok := strings.CutPrefix(m.Type, "image/"); ok {
+						t := after
 						if t != "" {
 							ai.mimeMap[m.Type] = t
 						}

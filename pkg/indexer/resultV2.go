@@ -1,5 +1,7 @@
 package indexer
 
+import "maps"
+
 import "slices"
 
 // ResultV2 represents the unified metadata and format identification output of the indexer.
@@ -83,9 +85,7 @@ func (v *ResultV2) Merge(r *ResultV2) {
 		slices.Sort(v.Pronoms)
 		v.Pronoms = slices.Compact(v.Pronoms)
 	}
-	for key, val := range r.Checksum {
-		v.Checksum[key] = val
-	}
+	maps.Copy(v.Checksum, r.Checksum)
 	if r.Mimetype != "" {
 		v.Mimetype = r.Mimetype
 	}
@@ -104,16 +104,12 @@ func (v *ResultV2) Merge(r *ResultV2) {
 	if r.Size > v.Size {
 		v.Size = r.Size
 	}
-	for k, m := range r.Metadata {
-		v.Metadata[k] = m
-	}
+	maps.Copy(v.Metadata, r.Metadata)
 	if r.Errors != nil {
 		if v.Errors == nil {
 			v.Errors = map[string]string{}
 		}
-		for k, e := range r.Errors {
-			v.Errors[k] = e
-		}
+		maps.Copy(v.Errors, r.Errors)
 	}
 	if r.Type != "" {
 		v.Type = r.Type

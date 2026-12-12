@@ -36,7 +36,7 @@ func (c *_closer) Close() error {
 // Apache Tika, ClamAV, NSRL, and External microservices).
 // It returns the initialized Indexer, list of active action names, an io.Closer to release resources,
 // and any initialization error.
-func InitIndexer(conf *indexer.IndexerConfig, logger zLogger.ZLogger) (ad *Indexer, actions []string, closer io.Closer, err error) {
+func InitIndexer(conf *indexer.Config, logger zLogger.ZLogger) (ad *Indexer, actions []string, closer io.Closer, err error) {
 	actions = []string{}
 	closerList := &_closer{}
 	closer = closerList

@@ -122,7 +122,7 @@ func (at *ActionTika) Stream(ctx context.Context, contentType string, reader io.
 		bodyBytes = append([]byte{'['}, bodyBytes...)
 		bodyBytes = append(bodyBytes, ']')
 	}
-	meta := make([]map[string]interface{}, 0)
+	meta := make([]map[string]any, 0)
 	err = json.Unmarshal(bodyBytes, &meta)
 	if err != nil {
 		return nil, errors.Wrapf(err, "error decoding json - %v", string(bodyBytes))
@@ -194,7 +194,7 @@ func (at *ActionTika) DoV2(ctx context.Context, filename string) (*ResultV2, err
 		bodyBytes = append([]byte{'['}, bodyBytes...)
 		bodyBytes = append(bodyBytes, ']')
 	}
-	meta := make([]map[string]interface{}, 0)
+	meta := make([]map[string]any, 0)
 	err = json.Unmarshal(bodyBytes, &meta)
 	if err != nil {
 		return nil, errors.Wrapf(err, "error decoding json - %v", string(bodyBytes))

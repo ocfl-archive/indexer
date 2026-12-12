@@ -21,6 +21,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 	"strings"
 
 	"emperror.dev/errors"
@@ -32,12 +33,7 @@ import (
 const NSRL2BADGER = "nsrl2badger v0.2, info-age GmbH Basel"
 
 func contains(s []int, e int) bool {
-	for _, a := range s {
-		if a == e {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(s, e)
 }
 
 func appendIfNotExists(ls []map[string]string, els ...map[string]string) []map[string]string {

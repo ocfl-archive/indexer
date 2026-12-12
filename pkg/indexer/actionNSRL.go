@@ -95,7 +95,7 @@ func getStringMap(txn *badger.Txn, key string) ([]map[string]string, error) {
 	return result, nil
 }
 
-func (aNSRL *ActionNSRL) getNSRL(sha1sum string) (interface{}, []string, []string, error) {
+func (aNSRL *ActionNSRL) getNSRL(sha1sum string) (any, []string, []string, error) {
 	var result []ActionNSRLMeta
 	if err := aNSRL.nsrldb.View(func(txn *badger.Txn) error {
 		item, err := txn.Get([]byte(nsrlFile + sha1sum))

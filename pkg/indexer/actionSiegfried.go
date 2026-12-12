@@ -62,7 +62,7 @@ func NewActionSiegfried(name string, signatureData []byte, mimeMap map[string]st
 		typeMap:       typeMap,
 		signatureData: signatureData,
 	}
-	as.sfPool.New = func() interface{} {
+	as.sfPool.New = func() any {
 		sf, err := siegfried.LoadReader(bytes.NewBuffer(signatureData))
 		if err != nil {
 			log.Printf("Error instantiating siegfried: %v", err)

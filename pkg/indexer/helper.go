@@ -15,7 +15,6 @@
 package indexer
 
 import (
-	"cmp"
 	"encoding/json/jsontext"
 	"io"
 	"mime"
@@ -32,10 +31,8 @@ var _logformat = logging.MustStringFormatter(
 )
 
 // Max returns the maximum of two ordered values.
-func Max[T cmp.Ordered](a, b T) T {
-	return max(a, b)
-}
 
+//goland:noinspection GoUnusedExportedFunction
 func CreateLogger(module string, logfile string, loglevel string) (log *logging.Logger, lf *os.File) {
 	log = logging.MustGetLogger(module)
 	var err error
@@ -59,9 +56,10 @@ func CreateLogger(module string, logfile string, loglevel string) (log *logging.
 	return
 }
 
+//goland:noinspection GoUnusedExportedFunction
 func ClearMime(mimetype string) string {
 	// try to get a clean mimetype
-	for _, v := range strings.Split(mimetype, ",") {
+	for v := range strings.SplitSeq(mimetype, ",") {
 		t, _, err := mime.ParseMediaType(v)
 		if err != nil {
 			continue

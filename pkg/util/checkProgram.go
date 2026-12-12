@@ -13,6 +13,8 @@ const CheckProgramMagickConvert = "magickconvert"
 const CheckProgramMagickIdentify = "magickidentify"
 const CheckProgramFFProbe = "ffprobe"
 const CheckProgramFFMpeg = "ffmpeg"
+
+//goland:noinspection GoUnusedConst
 const CheckProgramTika = "tika"
 const CheckProgramGhostscript = "ghostscript"
 

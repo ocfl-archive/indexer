@@ -40,7 +40,9 @@ func logStartup(logger zLogger.ZLogger, tool string) {
 }
 
 // Deprecated: Use util.InitIndexer instead.
-func InitActionDispatcher(fss map[string]fs.FS, conf IndexerConfig, logger zLogger.ZLogger) (*ActionDispatcher, error) {
+//
+//goland:noinspection GoUnusedExportedFunction
+func InitActionDispatcher(fss map[string]fs.FS, conf Config, logger zLogger.ZLogger) (*ActionDispatcher, error) {
 	mimeRelevance, err := stringMapToMimeRelevance(conf.MimeRelevance)
 	if err != nil {
 		return nil, errors.Wrap(err, "cannot convert config string map to mime relevance")

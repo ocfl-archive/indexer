@@ -38,7 +38,7 @@ type Config struct {
 	InsecureCert  bool
 	JwtAlg        []string
 	SFTP          SFTP
-	Indexer       *indexer.IndexerConfig
+	Indexer       *indexer.Config
 	Log           stashconfig.Config `toml:"log"`
 }
 

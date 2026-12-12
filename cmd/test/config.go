@@ -14,7 +14,7 @@ import (
 
 type Config struct {
 	ErrorTemplate string
-	Indexer       indexer.IndexerConfig `toml:"indexer"`
+	Indexer       indexer.Config        `toml:"indexer"`
 	VFS           map[string]*vfsrw.VFS `toml:"vfs"`
 	Log           stashconfig.Config    `toml:"log"`
 }
@@ -25,7 +25,7 @@ func LoadConfig(fp string) *Config {
 		log.Fatalln("cannot get current user", err)
 	}
 	var conf = &Config{
-		Indexer: indexer.IndexerConfig{
+		Indexer: indexer.Config{
 			Siegfried: indexer.ConfigSiegfried{
 				SignatureFile: filepath.Join(currentUser.HomeDir, "siegfried", "default.sig"),
 			},

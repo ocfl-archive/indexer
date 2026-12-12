@@ -34,13 +34,13 @@ type ActionYaraX struct {
 
 // NewActionYaraX returns an error when built without CGO or without the yarax build tag.
 func NewActionYaraX(
-	name string,
-	rulesData []byte,
-	compiled bool,
-	ad *ActionDispatcher,
-	fastScan bool,
-	timeout time.Duration,
-	maxMatchesPerPattern int,
+	_ string,
+	_ []byte,
+	_ bool,
+	_ *ActionDispatcher,
+	_ bool,
+	_ time.Duration,
+	_ int,
 ) (*ActionYaraX, error) {
 	return nil, ErrYaraXCgoRequired
 }
@@ -81,7 +81,7 @@ func NewActionYaraXWithRules(
 	return nil, ErrYaraXCgoRequired
 }
 
-func (ay *ActionYaraX) CanHandle(contentType string, filename string) bool {
+func (ay *ActionYaraX) CanHandle(_ string, _ string) bool {
 	return false
 }
 
@@ -101,11 +101,11 @@ func (ay *ActionYaraX) Close() error {
 	return nil
 }
 
-func (ay *ActionYaraX) DoV2(ctx context.Context, filename string) (*ResultV2, error) {
+func (ay *ActionYaraX) DoV2(_ context.Context, _ string) (*ResultV2, error) {
 	return nil, ErrYaraXCgoRequired
 }
 
-func (ay *ActionYaraX) Stream(ctx context.Context, contentType string, reader io.Reader, filename string) (*ResultV2, error) {
+func (ay *ActionYaraX) Stream(_ context.Context, _ string, _ io.Reader, _ string) (*ResultV2, error) {
 	return nil, ErrYaraXCgoRequired
 }
 

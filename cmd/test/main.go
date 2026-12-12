@@ -15,7 +15,7 @@ import (
 	"github.com/ocfl-archive/indexer/v3/pkg/indexer"
 	"github.com/ocfl-archive/indexer/v3/pkg/util"
 	ublogger "gitlab.switch.ch/ub-unibas/go-ublogger/v2"
-	"go.ub.unibas.ch/cloud/certloader/v2/pkg/loader"
+	"go.ub.unibas.ch/cloud/certloader/v3/pkg/loader"
 )
 
 var config = flag.String("config", "", "path to configuration toml file")

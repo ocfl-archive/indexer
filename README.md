@@ -13,7 +13,7 @@ Originally based on the concept of [dla-marbach/indexer](https://github.com/dla-
 
 - **Concurrent Streaming Pipeline**: Evaluates multiple identification actions simultaneously over an `io.Reader` using stream fan-out (`io.MultiWriter`), avoiding disk I/O bottlenecks.
 - **PRONOM Identification**: Embedded and external [Siegfried](https://www.itforarchivists.com/siegfried) signature analysis for PRONOM PUIDs and standardized MIME types.
-- **Rule-Based Classification & Pattern Matching**: Native in-process [YARA-X](https://virustotal.github.io/yara-x/) engine for complex signature detection, metadata extraction, and security heuristics.
+- **Rule-Based Classification & Pattern Matching**: Optional native in-process [YARA-X](https://virustotal.github.io/yara-x/) module for complex signature detection, metadata extraction, and security heuristics.
 - **Deep Schema Matching**: Streaming XML (METS, MEI, ALTO, ABBYY) and JSON (GeoJSON, npm package, JSON-LD) schema identification.
 - **Multi-Digest Hashing**: Single-pass computation of SHA-512, SHA-256, MD5, SHA-3, and BLAKE2b checksums.
 - **Multimedia & Graphic Inspection**: Integrates FFmpeg (`ffprobe`) for audio/video duration/codecs/dimensions and ImageMagick (`identify`) for image geometry, frames, and color profiles.
@@ -116,12 +116,11 @@ graph TB
 git clone https://github.com/ocfl-archive/indexer.git
 cd indexer
 
-# Build the standard CLI utility
+# Build the standard CLI utility (without the optional YARA-X module)
 go build -o identify ./cmd/identify
-
-# Build CLI utility with native YARA-X support (requires CGO and build tag 'yarax')
-go build -tags yarax -o identify ./cmd/identify
 ```
+
+YARA-X is provided by the optional `github.com/ocfl-archive/indexer/v3/yarax` module, not by the core indexer module. To activate it in a Go application, add the module, blank-import it, and build with CGO enabled and the `yarax` build tag; use matching release versions of the core and optional modules. The `identify` command in this repository does not import the optional module by default. See the [Go API guide](docs/api.md) and [CLI guide](docs/cli.md) for the exact steps.
 
 ### 2. Run Format Identification
 

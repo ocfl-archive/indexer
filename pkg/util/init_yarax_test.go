@@ -56,12 +56,8 @@ rule DummyRule {
 		defer closer.Close()
 	}
 
-	// On platforms/builds without CGO or without yarax tag, YaraX will fail with ErrYaraXCgoRequired
-	// When built with CGO and yarax tag, it will succeed and register NameYaraX in actions
-	if err != nil {
-		require.ErrorIs(t, err, indexer.ErrYaraXCgoRequired)
-	} else {
-		require.NotNil(t, idx)
-		require.Contains(t, actions, indexer.NameYaraX)
-	}
+	// The core indexer has no YARA-X implementation unless the optional module is imported.
+	require.ErrorIs(t, err, indexer.ErrYaraXCgoRequired)
+	require.Nil(t, idx)
+	require.NotContains(t, actions, indexer.NameYaraX)
 }

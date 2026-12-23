@@ -14,9 +14,12 @@ The `identify` tool runs the configured indexer pipeline against an input file a
 # Standard build without YARA-X
 go build -o identify ./cmd/identify
 
-# Build with native YARA-X support (requires CGO and build tag 'yarax')
-go build -tags yarax -o identify ./cmd/identify
+# After adding a blank import of github.com/ocfl-archive/indexer/v3/yarax
+# to the CLI's main package, build with CGO and the 'yarax' build tag:
+CGO_ENABLED=1 go build -tags=yarax -o identify ./cmd/identify
 ```
+
+The `identify` command in this repository does not blank-import the optional YARA-X module, so adding the build tag alone is not enough. To enable YARA-X in a CLI build, add `import _ "github.com/ocfl-archive/indexer/v3/yarax"` to the CLI's main package, add the optional module at a release version compatible with the core module, and ensure the native `yara_x_capi` library is available through `pkg-config`. The same requirements apply to other binaries that use YARA-X configuration.
 
 ```mermaid
 flowchart LR

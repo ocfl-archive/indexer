@@ -10,15 +10,26 @@ This guide describes how to embed and use `indexer` as a Go library within your 
 go get github.com/ocfl-archive/indexer/v3
 ```
 
-### Compiler Build Tag for YARA-X
+### Enable Optional YARA-X Support
 
-When utilizing the in-process `YaraX` action within your application, ensure CGO is enabled and compile your application with the `yarax` build tag:
+YARA-X is maintained in a separate optional Go module. Add the core and optional modules at compatible, matching release versions (replace `vX.Y.Z` below with the same published release for both), then blank-import the optional module in your application's main package so its provider is registered:
 
 ```bash
-go build -tags yarax .
+go get github.com/ocfl-archive/indexer/v3@vX.Y.Z
+go get github.com/ocfl-archive/indexer/v3/yarax@vX.Y.Z
 ```
 
-If built without the `yarax` build tag or without CGO, `indexer` uses a fallback stub and `InitIndexer` will return `ErrYaraXCgoRequired` when `IndexerConfig.YaraX.Enabled` is set to `true`.
+```go
+import _ "github.com/ocfl-archive/indexer/v3/yarax"
+```
+
+Build with CGO enabled and the `yarax` build tag. The YARA-X Go bindings also require the native `yara_x_capi` library and its `pkg-config` metadata to be available to the build:
+
+```bash
+CGO_ENABLED=1 go build -tags=yarax .
+```
+
+Importing the optional module without both CGO and the `yarax` build tag does not register its provider. If `IndexerConfig.YaraX.Enabled` is `true` without that provider, `InitIndexer` returns `ErrYaraXCgoRequired`. The core module itself remains usable without the native YARA-X library.
 
 ---
 

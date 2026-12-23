@@ -7,7 +7,6 @@ go 1.27.4
 require (
 	emperror.dev/errors v0.8.1
 	github.com/BurntSushi/toml v1.6.0
-	github.com/VirusTotal/yara-x/go v1.25.0
 	github.com/dgraph-io/badger/v4 v4.9.6
 	github.com/golang/snappy v1.0.0
 	github.com/hooklift/iso9660 v1.0.0

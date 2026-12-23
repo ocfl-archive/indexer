@@ -1,4 +1,6 @@
-//go:build cgo && yarax
+//go:build ignore
+
+// The implementation moved to the optional github.com/ocfl-archive/indexer/v3/yarax module.
 
 // Copyright 2024 Juergen Enge, info-age GmbH, Basel. All rights reserved.
 //

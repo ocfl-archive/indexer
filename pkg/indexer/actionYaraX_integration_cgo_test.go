@@ -1,4 +1,6 @@
-//go:build cgo && yarax
+//go:build ignore
+
+// The YARA-X tests moved to the optional github.com/ocfl-archive/indexer/v3/yarax module.
 
 package indexer
 

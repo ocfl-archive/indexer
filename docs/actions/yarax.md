@@ -2,6 +2,8 @@
 
 The `yarax` action executes rule-based file classification, format identification, and pattern matching using the native, in-process [YARA-X](https://virustotal.github.io/yara-x/) engine.
 
+The implementation is provided by the separate optional module `github.com/ocfl-archive/indexer/v3/yarax`; the core `indexer` module does not include the native engine.
+
 ---
 
 ## Overview
@@ -45,6 +47,23 @@ flowchart TD
     N --> O
     O --> P["Return Scanner to sync.Pool"]
 ```
+
+---
+
+## Enable the Optional Module
+
+Add the core and optional modules at compatible, matching release versions (replace `vX.Y.Z` below with the same published release for both), and blank-import the optional module from your application's main package. The blank import registers the YARA-X action provider used by `InitIndexer`:
+
+```bash
+go get github.com/ocfl-archive/indexer/v3@vX.Y.Z
+go get github.com/ocfl-archive/indexer/v3/yarax@vX.Y.Z
+```
+
+```go
+import _ "github.com/ocfl-archive/indexer/v3/yarax"
+```
+
+Build with CGO enabled and the `yarax` build tag, for example `CGO_ENABLED=1 go build -tags=yarax .`. The native `yara_x_capi` library and its `pkg-config` metadata must also be installed and discoverable. Importing the module without both CGO and the build tag does not register the provider; enabling YARA-X in configuration then returns `ErrYaraXCgoRequired`.
 
 ---
 
@@ -160,4 +179,4 @@ The action populates `ResultV2` with:
 1. **Precompiled Rules (`.yrc`)**: For large or complex rule sets, compile them ahead of time using `yr compile` into `.yrc` binary bundles. Loading precompiled rules significantly decreases startup time and eliminates compilation overhead.
 2. **Scanner Pooling**: Reusing scanners via `sync.Pool` minimizes allocations during parallel fan-out processing across heavy streaming workloads.
 3. **Fast-Scan Mode**: Enable `fastscan = true` if only rule hit detection (and not exhaustive pattern match offsets) is required.
-4. **Build Tag & CGO Requirement**: YARA-X utilizes CGO bindings to interface with the native library and requires CGO enabled along with the `yarax` compiler build tag (e.g. `go build -tags yarax`). When built without CGO or without the `yarax` build tag (`!(cgo && yarax)`), a stub fallback is used.
+4. **Build Tag & CGO Requirement**: YARA-X uses CGO bindings and requires CGO, the `yarax` compiler build tag, the native `yara_x_capi` library, and a blank import of the optional module. When any registration/build requirement is missing, the core remains available, but enabling YARA-X configuration fails with `ErrYaraXCgoRequired`.

@@ -1,4 +1,6 @@
-//go:build !(cgo && yarax)
+//go:build ignore
+
+// The YARA-X fallback is implemented in actionYaraX.go.
 
 // Copyright 2024 Juergen Enge, info-age GmbH, Basel. All rights reserved.
 //

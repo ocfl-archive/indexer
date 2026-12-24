@@ -88,13 +88,39 @@ Subtype = "epub"
 ---
 
 ### 3. `[Indexer.YaraX]`
-Configures in-process YARA-X rule matching and pattern-based format identification.
+Configures optional in-process YARA-X rule matching and pattern-based format identification.
 
-> **Note**: Enabling this configuration also requires the optional `github.com/ocfl-archive/indexer/v3/yarax` module to be blank-imported by the application. Build with CGO and the `yarax` tag (e.g. `go build -tags=yarax`), and ensure the native `yara_x_capi` library is available to `pkg-config`. A build tag alone does not link the optional provider; if it is not registered, initialization returns `ErrYaraXCgoRequired`. See the [Go API guide](api.md#enable-optional-yara-x-support) for setup details.
+#### Without YARA-X (default)
+Leave `[Indexer.YaraX]` out of your config or keep `enabled = false` (the default in `data/default.toml` and `configs/indexer.toml`). In this mode:
+- You do **not** need to import `github.com/ocfl-archive/indexer/v3/yarax`.
+- You do **not** need CGO, the `yarax` build tag, or the native `yara_x_capi` library.
+- `InitIndexer` skips YARA-X initialization and does **not** return `ErrYaraXCgoRequired`.
+
+#### With YARA-X
+Setting `enabled = true` requires the optional `github.com/ocfl-archive/indexer/v3/yarax` module and native build/runtime prerequisites:
+1. Blank-import the optional module in your application's `main` package:
+   `import _ "github.com/ocfl-archive/indexer/v3/yarax"`
+2. Build with CGO enabled and the `yarax` build tag:
+   `CGO_ENABLED=1 go build -tags=yarax .`
+3. Install the native `yara_x_capi` library matching the Go binding version (`github.com/VirusTotal/yara-x/go v1.25.0` in `yarax/go.mod`) and make its `pkg-config` metadata discoverable.
+4. If `yara_x_capi` is installed outside standard system paths, set `PKG_CONFIG_PATH` when building (so `pkg-config` finds `yara_x_capi.pc`) and `LD_LIBRARY_PATH` at runtime (so the loader finds `libyara_x_capi.so`).
+
+> **Note**: A build tag alone does not link the optional provider. Whenever `enabled = true` is configured without a registered provider (missing blank import, `CGO_ENABLED=0`, or missing `-tags=yarax`), `InitIndexer` returns `ErrYaraXCgoRequired`. See the [Go API guide](api.md#enable-optional-yara-x-support) and [YARA-X action reference](actions/yarax.md) for full setup details.
+>
+> **Local repository development**: `go.work` only includes the core module (`.`). When building or testing the optional `yarax` module against local core changes, explicitly point it to the local core module (for example with a temporary `replace` directive).
+
+#### Behavior Matrix
+
+| Build setup | `enabled = false` | `enabled = true` |
+|---|---|---|
+| Core module only | Runs normally without YARA-X | Returns `ErrYaraXCgoRequired` |
+| Optional module imported, without `CGO_ENABLED=1` and `-tags=yarax` | Runs normally without YARA-X | Returns `ErrYaraXCgoRequired` |
+| Optional module imported, with `CGO_ENABLED=1`, `-tags=yarax`, and `yara_x_capi` | Runs normally (YARA-X skipped) | Initializes and runs YARA-X |
 
 ```toml
 [Indexer.YaraX]
-enabled = true
+# Set to true only when built with the optional yarax module (CGO + -tags=yarax + yara_x_capi).
+enabled = false
 rulesfiles = [
     "/etc/indexer/rules/*.yar",
     "/etc/indexer/rules/compiled.yrc"
@@ -102,8 +128,20 @@ rulesfiles = [
 fastscan = false
 timeout = "10s"
 maxmatchesperpattern = 1000
-streamsize = 67108864 # 64MB buffer
+streamsize = 67108864 # Currently not forwarded by util.InitIndexer
 ```
+
+#### Parameters
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `enabled` | `bool` | `false` | Enables or disables YARA-X scanning. Keep `false` when building without the optional `yarax` module. |
+| `rulesfiles` | `[]string` | `[]` | Paths or glob patterns to YARA-X rule files (`.yar`, `.yara`, or precompiled `.yrc`). |
+| `compiled` | `bool` | `false` | Optional/deprecated; rule format is auto-detected from the file extension (`.yar`/`.yrc`). |
+| `fastscan` | `bool` | `false` | Stops matching a pattern after its first hit to improve scan speed. |
+| `timeout` | `duration` | `"0s"` | Maximum duration per scan (`"0s"` means no timeout). |
+| `maxmatchesperpattern` | `int` | `0` | Maximum number of match records kept per pattern (`0` means unlimited). |
+| `streamsize` | `int` | `67108864` | Stream buffer limit in bytes defined in `ConfigYaraX` (note: `util.InitIndexer` does not currently forward this field to `NewActionYaraXFromFiles`). |
 
 ---
 

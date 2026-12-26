@@ -42,13 +42,6 @@ func InitIndexer(conf *indexer.Config, logger zLogger.ZLogger) (ad *Indexer, act
 	closer = closerList
 	var relevance = map[int]indexer.MimeWeightString{}
 
-	if conf.Optimize {
-		_, err := OptimizeConfig(conf, logger)
-		if err != nil {
-			return nil, nil, nil, errors.Wrap(err, "optimize config")
-		}
-	}
-
 	if conf.MimeRelevance != nil {
 		for key, val := range conf.MimeRelevance {
 			num, err := strconv.Atoi(key)

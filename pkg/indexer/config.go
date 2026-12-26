@@ -274,7 +274,8 @@ type Config struct {
 	LocalCache bool `toml:"localcache"`
 	// TempDir is the directory for temporary files.
 	TempDir string `toml:"tempdir"`
-	// Optimize indicates whether to optimize identification processes.
+	// Optimize is no longer evaluated by InitIndexer; kept for backwards compatibility with existing TOML configs.
+	// Deprecated: Use extension autoconfiguration instead.
 	Optimize bool `toml:"optimize"`
 	// HeaderTimeout specifies the timeout for reading file headers.
 	HeaderTimeout types.Duration `toml:"headertimeout"`

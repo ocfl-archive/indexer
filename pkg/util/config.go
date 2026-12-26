@@ -41,6 +41,8 @@ type Config struct {
 	Log     stashconfig.Config `toml:"log"`
 }
 
+// Deprecated: OptimizeConfig is no longer called automatically by InitIndexer.
+// Use ext_NNNN_indexer's Autoconfig implementation instead.
 func OptimizeConfig(conf *indexer.Config, logger zLogger.ZLogger) (types.MiniConfig, error) {
 	miniConfig := types.MiniConfig{}
 	if logger == nil {

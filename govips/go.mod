@@ -6,7 +6,7 @@ require (
 	emperror.dev/errors v0.8.1
 	github.com/davidbyttow/govips/v2 v2.20.0
 	github.com/je4/utils/v2 v2.0.73
-	github.com/ocfl-archive/indexer/v3 v3.0.54
+	github.com/ocfl-archive/indexer/v3 v3.0.55
 	github.com/rs/zerolog v1.35.1
 	github.com/stretchr/testify v1.12.1
 	go.ub.unibas.ch/config v0.0.0-20261209124512-ca0393ab809b

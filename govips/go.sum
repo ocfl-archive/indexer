@@ -62,8 +62,8 @@ github.com/maypok86/otter/v2 v2.4.0 h1:1XpRRWaq9DRIqZV7UtglS4VLzYKSsnFOQmzV+KZxL
 github.com/maypok86/otter/v2 v2.4.0/go.mod h1:NknZPtvzEpW76MeRAmAuHvIAtdKAwFu+H6gLh0T45/I=
 github.com/ocfl-archive/error v1.0.5 h1:nPidx9HBSiViSDZHfVY8nIabBeOSO5vLFOcUMgt7yLo=
 github.com/ocfl-archive/error v1.0.5/go.mod h1:vOwIAdG34QlD9ExXUXu8QSywUKIIMN31ykQ2U0LvOMs=
-github.com/ocfl-archive/indexer/v3 v3.0.54 h1:hrNWoFe1XWTY533yMo6gfCIun7z9pUne2f8n5cv0leQ=
-github.com/ocfl-archive/indexer/v3 v3.0.54/go.mod h1:v1a8ELT52/0IpGArJKKR/G2tEEhwA2A+xrzFFupC6/M=
+github.com/ocfl-archive/indexer/v3 v3.0.55 h1:g3eTwn4tOzUGzKi/Rac4tjFiJ3G8OvDNv/yEhDZlh5U=
+github.com/ocfl-archive/indexer/v3 v3.0.55/go.mod h1:v1a8ELT52/0IpGArJKKR/G2tEEhwA2A+xrzFFupC6/M=
 github.com/op/go-logging v0.0.0-20160315200505-970db520ece7 h1:lDH9UUVJtmYCjyT0CI4q8xvlXPxeZ0gYCVvWbmPlp88=
 github.com/op/go-logging v0.0.0-20160315200505-970db520ece7/go.mod h1:HzydrMdWErDVzsI23lYNej1Htcns9BCg93Dk0bBINWk=
 github.com/pkg/errors v0.9.1 h1:FEBLx1zS214owpjy7qsBeixbURkuhQAwrK5UwLGTwt4=

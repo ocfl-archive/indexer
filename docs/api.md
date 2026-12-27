@@ -31,6 +31,35 @@ CGO_ENABLED=1 go build -tags=yarax .
 
 Importing the optional module without both CGO and the `yarax` build tag does not register its provider. If `IndexerConfig.YaraX.Enabled` is `true` without that provider, `InitIndexer` returns `ErrYaraXCgoRequired`. The core module itself remains usable without the native YARA-X library.
 
+### Enable Optional `govips` (`libvips`) Support
+
+In-process image identification via [`govips`](https://github.com/davidbyttow/govips) (`libvips`) is also maintained in a separate optional Go module. Add the core and optional modules at compatible, matching release versions (replace `vX.Y.Z` with the same published release for both), then blank-import the optional module in your application's main package so its `init()` registers the provider via `indexer.RegisterImageMagickActionProvider`:
+
+```bash
+go get github.com/ocfl-archive/indexer/v3@vX.Y.Z
+go get github.com/ocfl-archive/indexer/v3/govips@vX.Y.Z
+```
+
+```go
+import _ "github.com/ocfl-archive/indexer/v3/govips"
+```
+
+Build with CGO enabled and the `govips` build tag. The build requires `libvips` 8.14+ development headers, a C compiler, and `pkg-config` metadata (`vips.pc`):
+
+```bash
+CGO_ENABLED=1 go build -tags=govips .
+```
+
+Keep `ImageMagick.Enabled = true` in your configuration; CLI-specific fields (`Identify`, `Convert`, `Wsl`) are ignored by the `govips` backend. Unlike `yarax`, omitting the blank import, `CGO_ENABLED=1`, or `-tags=govips` does **not** return an error—`NewActionIdentifyV2` silently falls back to the ImageMagick CLI backend. Check `result.Metadata["identify"]` for `Engine == "govips"` (both backends emit the shared `indexer.IdentifyMetadata` struct).
+
+Both optional modules can be enabled together in a single build:
+
+```bash
+CGO_ENABLED=1 go build -tags=govips,yarax .
+```
+
+See the [Identify action reference](actions/identify.md) for platform-specific `libvips` installation steps and troubleshooting details.
+
 ---
 
 ## Basic Indexing Example

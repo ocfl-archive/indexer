@@ -16,7 +16,7 @@ Originally based on the concept of [dla-marbach/indexer](https://github.com/dla-
 - **Rule-Based Classification & Pattern Matching**: Optional native in-process [YARA-X](https://virustotal.github.io/yara-x/) module for complex signature detection, metadata extraction, and security heuristics.
 - **Deep Schema Matching**: Streaming XML (METS, MEI, ALTO, ABBYY) and JSON (GeoJSON, npm package, JSON-LD) schema identification.
 - **Multi-Digest Hashing**: Single-pass computation of SHA-512, SHA-256, MD5, SHA-3, and BLAKE2b checksums.
-- **Multimedia & Graphic Inspection**: Integrates FFmpeg (`ffprobe`) for audio/video duration/codecs/dimensions and ImageMagick (`identify`) for image geometry, frames, and color profiles.
+- **Multimedia & Graphic Inspection**: Integrates FFmpeg (`ffprobe`) for audio/video duration/codecs/dimensions and ImageMagick (`identify`) or the optional in-process [`govips`](https://github.com/davidbyttow/govips) (`libvips`) module for image geometry, frames, and color profiles.
 - **Text & Document Extraction**: Apache Tika integration for extracting metadata and full text from PDFs, Office formats, and ebooks.
 - **Security & Forensics**: ClamAV antivirus scanning and NIST NSRL RDS hash lookups against BadgerDB.
 - **Deterministic MIME Resolution**: Configurable priority weighting (`MimeRelevance`) to resolve format ambiguities.
@@ -120,7 +120,7 @@ cd indexer
 go build -o identify ./cmd/identify
 ```
 
-YARA-X is provided by the optional `github.com/ocfl-archive/indexer/v3/yarax` module, not by the core indexer module. To activate it in a Go application, add the module, blank-import it, and build with CGO enabled and the `yarax` build tag; use matching release versions of the core and optional modules. The `identify` command in this repository does not import the optional module by default. See the [Go API guide](docs/api.md) and [CLI guide](docs/cli.md) for the exact steps.
+YARA-X and `govips` (`libvips`) are provided by separate optional modules (`github.com/ocfl-archive/indexer/v3/yarax` and `github.com/ocfl-archive/indexer/v3/govips`), not by the core indexer module. To activate either module in a Go application, add the matching release version of the optional module, blank-import it, and build with `CGO_ENABLED=1` and the corresponding build tag (`-tags=yarax`, `-tags=govips`, or `-tags=govips,yarax`). The `identify` command in this repository does not import either optional module by default. See the [Go API guide](docs/api.md), [CLI guide](docs/cli.md), [YARA-X guide](docs/actions/yarax.md), and [Identify / `govips` guide](docs/actions/identify.md) for the exact steps.
 
 ### 2. Run Format Identification
 

@@ -215,14 +215,43 @@ mime = "video/mp4"
 ---
 
 ### 8. `[Indexer.ImageMagick]`
-Configures image metadata, frame inspection, and geometry extraction.
+Configures image metadata, frame inspection, and geometry extraction. By default this runs the external ImageMagick CLI (`identify`/`convert`); optionally, it can run in-process via the separate `github.com/ocfl-archive/indexer/v3/govips` (`libvips`) module.
+
+#### Without `govips` (default)
+Use the core module only (or build without CGO / `-tags=govips`). In this mode:
+- `NewActionIdentifyV2` executes ImageMagick (`convert` / `identify`) as a subprocess.
+- You do **not** need `libvips`, CGO, or the `govips` build tag.
+- `ResultV2.Metadata["identify"].engine` is `"imagemagick"`.
+
+#### With `govips` (`libvips`)
+To run image identification in-process without spawning ImageMagick subprocesses:
+1. Keep `[Indexer.ImageMagick] enabled = true` (the `identify`, `convert`, and `wsl` fields are ignored by `govips`).
+2. Add the optional module at the same release version as the core module:
+   `go get github.com/ocfl-archive/indexer/v3/govips@vX.Y.Z`
+3. Blank-import it in your application's `main` package:
+   `import _ "github.com/ocfl-archive/indexer/v3/govips"`
+4. Install `libvips` 8.14+ development headers, a C compiler, and `pkg-config`, and build with:
+   `CGO_ENABLED=1 go build -tags=govips .`
+5. If `libvips` is installed outside standard system paths, set `PKG_CONFIG_PATH` during build and `LD_LIBRARY_PATH` (Linux) / `DYLD_LIBRARY_PATH` (macOS) at runtime.
+
+> **Note**: Unlike `yarax`, omitting the blank import, `CGO_ENABLED=1`, or `-tags=govips` does **not** return an error—`NewActionIdentifyV2` silently falls back to the ImageMagick CLI. Check `metadata.identify.engine` (`"govips"` vs `"imagemagick"`) to confirm which backend ran. See the [Go API guide](api.md#enable-optional-govips-libvips-support) and [Identify action reference](actions/identify.md) for full setup details.
+>
+> **Deprecated `util.OptimizeConfig`**: Calling `util.OptimizeConfig` checks for the `convert`/`identify` binaries and disables `ImageMagick.Enabled` if they are missing, even when `govips` is compiled in. `util.InitIndexer` does not call `OptimizeConfig`.
+
+#### Behavior Matrix
+
+| Build setup | `enabled = false` | `enabled = true` |
+|---|---|---|
+| Core module only | Skipped | Uses ImageMagick CLI (`engine: "imagemagick"`) |
+| Optional module imported, without `CGO_ENABLED=1` and `-tags=govips` | Skipped | Silently falls back to ImageMagick CLI (`engine: "imagemagick"`) |
+| Optional module imported, with `CGO_ENABLED=1`, `-tags=govips`, and `libvips` | Skipped | Initializes and runs in-process `govips`/`libvips` (`engine: "govips"`) |
 
 ```toml
 [Indexer.ImageMagick]
 enabled = true
-identify = "identify"
-convert = "convert"
-wsl = false
+identify = "identify" # Ignored when built with govips
+convert = "convert"   # Ignored when built with govips
+wsl = false           # Ignored when built with govips
 timeout = "480s"
 online = true
 ```

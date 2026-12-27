@@ -14,11 +14,11 @@ The `identify` tool runs the configured indexer pipeline against an input file a
 # Standard build without optional native modules (YARA-X / govips)
 go build -o identify ./cmd/identify
 
-# After adding a blank import of github.com/ocfl-archive/indexer/v3/yarax
+# After adding a blank import of github.com/ocfl-archive/indexer/yarax/v3
 # to the CLI's main package, build with CGO and the 'yarax' build tag:
 CGO_ENABLED=1 go build -tags=yarax -o identify ./cmd/identify
 
-# After adding a blank import of github.com/ocfl-archive/indexer/v3/govips
+# After adding a blank import of github.com/ocfl-archive/indexer/govips/v3
 # to the CLI's main package, build with CGO and the 'govips' build tag:
 CGO_ENABLED=1 go build -tags=govips -o identify ./cmd/identify
 
@@ -27,8 +27,8 @@ CGO_ENABLED=1 go build -tags=govips,yarax -o identify ./cmd/identify
 ```
 
 The `identify` command in this repository does not blank-import the optional `yarax` or `govips` modules, so adding build tags alone is not enough:
-- **YARA-X**: Add `import _ "github.com/ocfl-archive/indexer/v3/yarax"` to `cmd/identify/main.go`, add the optional module at a release version matching the core module, and ensure the native `yara_x_capi` library is available through `pkg-config`. Without these steps, `enabled = true` returns `ErrYaraXCgoRequired`.
-- **`govips` (`libvips`)**: Add `import _ "github.com/ocfl-archive/indexer/v3/govips"` to `cmd/identify/main.go`, add the optional module at a release version matching the core module, and ensure `libvips` 8.14+ development headers are available through `pkg-config`. Keep `[Indexer.ImageMagick] enabled = true` in the config. Without these steps, `identify` silently falls back to the ImageMagick CLI (`metadata.identify.engine: "imagemagick"` instead of `"govips"`).
+- **YARA-X**: Add `import _ "github.com/ocfl-archive/indexer/yarax/v3"` to `cmd/identify/main.go`, add the optional module at a release version matching the core module, and ensure the native `yara_x_capi` library is available through `pkg-config`. Without these steps, `enabled = true` returns `ErrYaraXCgoRequired`.
+- **`govips` (`libvips`)**: Add `import _ "github.com/ocfl-archive/indexer/govips/v3"` to `cmd/identify/main.go`, add the optional module at a release version matching the core module, and ensure `libvips` 8.14+ development headers are available through `pkg-config`. Keep `[Indexer.ImageMagick] enabled = true` in the config. Without these steps, `identify` silently falls back to the ImageMagick CLI (`metadata.identify.engine: "imagemagick"` instead of `"govips"`).
 
 The same requirements apply to other binaries in this repository or downstream applications.
 

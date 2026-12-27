@@ -1,4 +1,4 @@
-module github.com/ocfl-archive/indexer/v3/govips
+module github.com/ocfl-archive/indexer/govips/v3
 
 go 1.27.4
 

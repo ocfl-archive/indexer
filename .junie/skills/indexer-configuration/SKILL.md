@@ -83,7 +83,7 @@ Subtype = "epub"
 
 ### `[Indexer.YaraX]` (Optional Native Module)
 
-Keep `enabled = false` unless built with the optional `github.com/ocfl-archive/indexer/v3/yarax` module (`CGO_ENABLED=1`, `-tags=yarax`, blank import, and `yara_x_capi`). Enabling it without the provider causes `InitIndexer` to return `ErrYaraXCgoRequired`.
+Keep `enabled = false` unless built with the optional `github.com/ocfl-archive/indexer/yarax/v3` module (`CGO_ENABLED=1`, `-tags=yarax`, blank import, and `yara_x_capi`). Enabling it without the provider causes `InitIndexer` to return `ErrYaraXCgoRequired`.
 
 ```toml
 [Indexer.YaraX]
@@ -110,7 +110,7 @@ online = true
 ```
 
 - **Default (without `govips`)**: Spawns ImageMagick CLI (`identify`/`convert`); emits `metadata.identify.engine = "imagemagick"`.
-- **With `govips`**: Keep `enabled = true`. When `github.com/ocfl-archive/indexer/v3/govips` is blank-imported and built with `CGO_ENABLED=1 -tags=govips`, `NewActionIdentifyV2` uses in-process `libvips` and emits `metadata.identify.engine = "govips"`.
+- **With `govips`**: Keep `enabled = true`. When `github.com/ocfl-archive/indexer/govips/v3` is blank-imported and built with `CGO_ENABLED=1 -tags=govips`, `NewActionIdentifyV2` uses in-process `libvips` and emits `metadata.identify.engine = "govips"`.
 - **Silent fallback**: Missing blank import, `CGO_ENABLED=1`, or `-tags=govips` does **not** return an error—it silently falls back to ImageMagick CLI.
 - **Deprecated `util.OptimizeConfig`**: Do **not** call `util.OptimizeConfig` when running `govips` without ImageMagick installed, as it still probes for `convert`/`identify` and sets `ImageMagick.Enabled = false` if missing. `util.InitIndexer` does not call `OptimizeConfig`.
 

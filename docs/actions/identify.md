@@ -2,7 +2,7 @@
 
 The `identify` action validates image files, identifies specific graphic formats, and extracts technical properties (dimensions, colorspace, format profiles, and multi-frame geometries) using ImageMagick's `identify` and `convert` tools by default.
 
-An optional in-process implementation backed by [`govips`](https://github.com/davidbyttow/govips) (`libvips`) is provided in the separate `github.com/ocfl-archive/indexer/v3/govips` module, analogous to the optional `yarax` module.
+An optional in-process implementation backed by [`govips`](https://github.com/davidbyttow/govips) (`libvips`) is provided in the separate `github.com/ocfl-archive/indexer/govips/v3` module, analogous to the optional `yarax` module.
 
 ---
 
@@ -39,11 +39,11 @@ pkg-config --modversion vips
 
 ### 2. Add Matching Module Versions
 
-`govips` lives in a separate Go module (`github.com/ocfl-archive/indexer/v3/govips`) and must be released and pinned at the same version as the core module (replace `vX.Y.Z` with the matching release tag):
+`govips` lives in a separate Go module (`github.com/ocfl-archive/indexer/govips/v3`) and must be released and pinned at the same version as the core module (replace `vX.Y.Z` with the matching release tag):
 
 ```bash
 go get github.com/ocfl-archive/indexer/v3@vX.Y.Z
-go get github.com/ocfl-archive/indexer/v3/govips@vX.Y.Z
+go get github.com/ocfl-archive/indexer/govips/v3@vX.Y.Z
 ```
 
 ### 3. Blank-Import the Module
@@ -51,7 +51,7 @@ go get github.com/ocfl-archive/indexer/v3/govips@vX.Y.Z
 Import `govips` in your application's `main` package (or the package that initializes the indexer) so its `init()` function registers the provider via `indexer.RegisterImageMagickActionProvider`:
 
 ```go
-import _ "github.com/ocfl-archive/indexer/v3/govips"
+import _ "github.com/ocfl-archive/indexer/govips/v3"
 ```
 
 ### 4. Build with CGO and the `govips` Build Tag

@@ -1,4 +1,4 @@
-module github.com/ocfl-archive/indexer/v3/yarax
+module github.com/ocfl-archive/indexer/yarax/v3
 
 go 1.27.4
 

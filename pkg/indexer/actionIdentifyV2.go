@@ -32,7 +32,7 @@ import (
 var regexIdentifyMime = regexp.MustCompile("^image/")
 
 // ImageMagickActionProvider contains the optional in-process image identification
-// constructor supplied by an optional module (such as github.com/ocfl-archive/indexer/v3/govips).
+// constructor supplied by an optional module (such as github.com/ocfl-archive/indexer/govips/v3).
 type ImageMagickActionProvider struct {
 	New func(name, identify, convert string, wsl bool, timeout time.Duration, online bool, ad *ActionDispatcher) Action
 }

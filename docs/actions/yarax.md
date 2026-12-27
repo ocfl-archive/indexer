@@ -2,7 +2,7 @@
 
 The `yarax` action executes rule-based file classification, format identification, and pattern matching using the native, in-process [YARA-X](https://virustotal.github.io/yara-x/) engine.
 
-The implementation is provided by the separate optional module `github.com/ocfl-archive/indexer/v3/yarax`; the core `indexer` module does not include the native engine.
+The implementation is provided by the separate optional module `github.com/ocfl-archive/indexer/yarax/v3`; the core `indexer` module does not include the native engine.
 
 ---
 
@@ -56,11 +56,11 @@ Add the core and optional modules at compatible, matching release versions (repl
 
 ```bash
 go get github.com/ocfl-archive/indexer/v3@vX.Y.Z
-go get github.com/ocfl-archive/indexer/v3/yarax@vX.Y.Z
+go get github.com/ocfl-archive/indexer/yarax/v3@vX.Y.Z
 ```
 
 ```go
-import _ "github.com/ocfl-archive/indexer/v3/yarax"
+import _ "github.com/ocfl-archive/indexer/yarax/v3"
 ```
 
 Build with CGO enabled and the `yarax` build tag, for example `CGO_ENABLED=1 go build -tags=yarax .`. The native `yara_x_capi` library and its `pkg-config` metadata must also be installed and discoverable. Importing the module without both CGO and the build tag does not register the provider; enabling YARA-X in configuration then returns `ErrYaraXCgoRequired`.

@@ -5,7 +5,7 @@ description: Step-by-step instructions to enable, build, configure, write rules 
 
 # Enabling & Using YARA-X in `ocfl-archive/indexer/v3`
 
-Use this skill whenever the user wants to activate, build, configure, write rules for, or debug the optional in-process YARA-X engine (`github.com/ocfl-archive/indexer/v3/yarax`).
+Use this skill whenever the user wants to activate, build, configure, write rules for, or debug the optional in-process YARA-X engine (`github.com/ocfl-archive/indexer/yarax/v3`).
 
 ## Prerequisites & Activation
 
@@ -16,12 +16,12 @@ Use this skill whenever the user wants to activate, build, configure, write rule
 2. **Add matching module versions** (replace `vX.Y.Z` with the same release tag):
    ```bash
    go get github.com/ocfl-archive/indexer/v3@vX.Y.Z
-   go get github.com/ocfl-archive/indexer/v3/yarax@vX.Y.Z
+   go get github.com/ocfl-archive/indexer/yarax/v3@vX.Y.Z
    ```
 
 3. **Blank-import the module** in your `main` package (not imported by `cmd/identify/main.go` by default):
    ```go
-   import _ "github.com/ocfl-archive/indexer/v3/yarax"
+   import _ "github.com/ocfl-archive/indexer/yarax/v3"
    ```
 
 4. **Build with CGO and the `yarax` build tag**:

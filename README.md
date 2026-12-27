@@ -120,7 +120,7 @@ cd indexer
 go build -o identify ./cmd/identify
 ```
 
-YARA-X and `govips` (`libvips`) are provided by separate optional modules (`github.com/ocfl-archive/indexer/v3/yarax` and `github.com/ocfl-archive/indexer/v3/govips`), not by the core indexer module. To activate either module in a Go application, add the matching release version of the optional module, blank-import it, and build with `CGO_ENABLED=1` and the corresponding build tag (`-tags=yarax`, `-tags=govips`, or `-tags=govips,yarax`). The `identify` command in this repository does not import either optional module by default. See the [Go API guide](docs/api.md), [CLI guide](docs/cli.md), [YARA-X guide](docs/actions/yarax.md), and [Identify / `govips` guide](docs/actions/identify.md) for the exact steps.
+YARA-X and `govips` (`libvips`) are provided by separate optional modules (`github.com/ocfl-archive/indexer/yarax/v3` and `github.com/ocfl-archive/indexer/govips/v3`), not by the core indexer module. To activate either module in a Go application, add the matching release version of the optional module, blank-import it, and build with `CGO_ENABLED=1` and the corresponding build tag (`-tags=yarax`, `-tags=govips`, or `-tags=govips,yarax`). The `identify` command in this repository does not import either optional module by default. See the [Go API guide](docs/api.md), [CLI guide](docs/cli.md), [YARA-X guide](docs/actions/yarax.md), and [Identify / `govips` guide](docs/actions/identify.md) for the exact steps.
 
 ### 2. Run Format Identification
 

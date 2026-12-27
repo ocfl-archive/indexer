@@ -9,7 +9,7 @@ Use this skill whenever the user wants to activate, build, test, or debug the in
 
 ## How Provider Registration Works
 
-- The optional backend lives in the separate Go module `github.com/ocfl-archive/indexer/v3/govips` (`govips/` directory).
+- The optional backend lives in the separate Go module `github.com/ocfl-archive/indexer/govips/v3` (`govips/` directory).
 - `govips/actionIdentify_cgo.go` has the build constraint `//go:build cgo && govips`. Its `init()` calls:
   ```go
   indexer.RegisterImageMagickActionProvider(indexer.ImageMagickActionProvider{
@@ -57,7 +57,7 @@ Core and optional modules must be pinned to the **same release version** (replac
 
 ```bash
 go get github.com/ocfl-archive/indexer/v3@vX.Y.Z
-go get github.com/ocfl-archive/indexer/v3/govips@vX.Y.Z
+go get github.com/ocfl-archive/indexer/govips/v3@vX.Y.Z
 ```
 
 (`govips/go.mod` currently pins `github.com/davidbyttow/govips/v2 v2.20.0`.)
@@ -67,7 +67,7 @@ go get github.com/ocfl-archive/indexer/v3/govips@vX.Y.Z
 In your application's `main` package (or in `cmd/identify/main.go` if building the repository CLI with `govips`):
 
 ```go
-import _ "github.com/ocfl-archive/indexer/v3/govips"
+import _ "github.com/ocfl-archive/indexer/govips/v3"
 ```
 
 > `cmd/identify/main.go` in this repository does **not** blank-import `govips` by default. Adding `-tags=govips` alone without the blank import will **not** activate `govips`.

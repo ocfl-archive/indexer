@@ -140,7 +140,7 @@ Run:
 ./identify -cfg configs/indexer.toml -in /path/to/file
 ```
 
-> **Note**: `cmd/identify/main.go` does **not** blank-import `github.com/ocfl-archive/indexer/v3/govips` or `github.com/ocfl-archive/indexer/v3/yarax`. Adding `-tags=govips` or `-tags=yarax` alone has no effect until the corresponding blank import is added to `cmd/identify/main.go` and the optional module is added to `go.mod`.
+> **Note**: `cmd/identify/main.go` does **not** blank-import `github.com/ocfl-archive/indexer/govips/v3` or `github.com/ocfl-archive/indexer/yarax/v3`. Adding `-tags=govips` or `-tags=yarax` alone has no effect until the corresponding blank import is added to `cmd/identify/main.go` and the optional module is added to `go.mod`.
 
 ### 2. `nsrl2badger`
 

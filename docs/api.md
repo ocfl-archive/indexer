@@ -16,11 +16,11 @@ YARA-X is maintained in a separate optional Go module. Add the core and optional
 
 ```bash
 go get github.com/ocfl-archive/indexer/v3@vX.Y.Z
-go get github.com/ocfl-archive/indexer/v3/yarax@vX.Y.Z
+go get github.com/ocfl-archive/indexer/yarax/v3@vX.Y.Z
 ```
 
 ```go
-import _ "github.com/ocfl-archive/indexer/v3/yarax"
+import _ "github.com/ocfl-archive/indexer/yarax/v3"
 ```
 
 Build with CGO enabled and the `yarax` build tag. The YARA-X Go bindings also require the native `yara_x_capi` library and its `pkg-config` metadata to be available to the build:
@@ -37,11 +37,11 @@ In-process image identification via [`govips`](https://github.com/davidbyttow/go
 
 ```bash
 go get github.com/ocfl-archive/indexer/v3@vX.Y.Z
-go get github.com/ocfl-archive/indexer/v3/govips@vX.Y.Z
+go get github.com/ocfl-archive/indexer/govips/v3@vX.Y.Z
 ```
 
 ```go
-import _ "github.com/ocfl-archive/indexer/v3/govips"
+import _ "github.com/ocfl-archive/indexer/govips/v3"
 ```
 
 Build with CGO enabled and the `govips` build tag. The build requires `libvips` 8.14+ development headers, a C compiler, and `pkg-config` metadata (`vips.pc`):

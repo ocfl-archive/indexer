@@ -92,14 +92,14 @@ Configures optional in-process YARA-X rule matching and pattern-based format ide
 
 #### Without YARA-X (default)
 Leave `[Indexer.YaraX]` out of your config or keep `enabled = false` (the default in `data/default.toml` and `configs/indexer.toml`). In this mode:
-- You do **not** need to import `github.com/ocfl-archive/indexer/v3/yarax`.
+- You do **not** need to import `github.com/ocfl-archive/indexer/yarax/v3`.
 - You do **not** need CGO, the `yarax` build tag, or the native `yara_x_capi` library.
 - `InitIndexer` skips YARA-X initialization and does **not** return `ErrYaraXCgoRequired`.
 
 #### With YARA-X
-Setting `enabled = true` requires the optional `github.com/ocfl-archive/indexer/v3/yarax` module and native build/runtime prerequisites:
+Setting `enabled = true` requires the optional `github.com/ocfl-archive/indexer/yarax/v3` module and native build/runtime prerequisites:
 1. Blank-import the optional module in your application's `main` package:
-   `import _ "github.com/ocfl-archive/indexer/v3/yarax"`
+   `import _ "github.com/ocfl-archive/indexer/yarax/v3"`
 2. Build with CGO enabled and the `yarax` build tag:
    `CGO_ENABLED=1 go build -tags=yarax .`
 3. Install the native `yara_x_capi` library matching the Go binding version (`github.com/VirusTotal/yara-x/go v1.25.0` in `yarax/go.mod`) and make its `pkg-config` metadata discoverable.
@@ -215,7 +215,7 @@ mime = "video/mp4"
 ---
 
 ### 8. `[Indexer.ImageMagick]`
-Configures image metadata, frame inspection, and geometry extraction. By default this runs the external ImageMagick CLI (`identify`/`convert`); optionally, it can run in-process via the separate `github.com/ocfl-archive/indexer/v3/govips` (`libvips`) module.
+Configures image metadata, frame inspection, and geometry extraction. By default this runs the external ImageMagick CLI (`identify`/`convert`); optionally, it can run in-process via the separate `github.com/ocfl-archive/indexer/govips/v3` (`libvips`) module.
 
 #### Without `govips` (default)
 Use the core module only (or build without CGO / `-tags=govips`). In this mode:
@@ -227,9 +227,9 @@ Use the core module only (or build without CGO / `-tags=govips`). In this mode:
 To run image identification in-process without spawning ImageMagick subprocesses:
 1. Keep `[Indexer.ImageMagick] enabled = true` (the `identify`, `convert`, and `wsl` fields are ignored by `govips`).
 2. Add the optional module at the same release version as the core module:
-   `go get github.com/ocfl-archive/indexer/v3/govips@vX.Y.Z`
+   `go get github.com/ocfl-archive/indexer/govips/v3@vX.Y.Z`
 3. Blank-import it in your application's `main` package:
-   `import _ "github.com/ocfl-archive/indexer/v3/govips"`
+   `import _ "github.com/ocfl-archive/indexer/govips/v3"`
 4. Install `libvips` 8.14+ development headers, a C compiler, and `pkg-config`, and build with:
    `CGO_ENABLED=1 go build -tags=govips .`
 5. If `libvips` is installed outside standard system paths, set `PKG_CONFIG_PATH` during build and `LD_LIBRARY_PATH` (Linux) / `DYLD_LIBRARY_PATH` (macOS) at runtime.

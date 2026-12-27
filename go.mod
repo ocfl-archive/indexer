@@ -44,6 +44,7 @@ require (
 	github.com/hooklift/assert v0.1.0 // indirect
 	github.com/je4/trustutil/v2 v2.0.32 // indirect
 	github.com/je4/trustutil/v3 v3.0.4 // indirect
+	github.com/jotadrilo/exif v0.1.0 // indirect
 	github.com/klauspost/compress v1.20.5 // indirect
 	github.com/klauspost/cpuid/v2 v2.4.2 // indirect
 	github.com/klauspost/crc32 v1.3.0 // indirect

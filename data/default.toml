@@ -15,6 +15,13 @@ Timeout = "0s"
 MaxMatchesPerPattern = 0
 StreamSize = 67108864
 
+[Exif]
+Enabled = false
+IncludeTags = false
+MaxMetadata = 0
+MaxTIFF = 0
+MaxScan = 0
+
 [JSON]
 Enabled=true
 [JSON.Format.CSL]

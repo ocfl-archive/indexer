@@ -34,7 +34,22 @@ const (
 	NameClamav    = "clamav"
 	NameNSRL      = "nsrl"
 	NameYaraX     = "yarax"
+	NameExif      = "exif"
 )
+
+// ConfigExif represents the configuration for EXIF metadata extraction.
+type ConfigExif struct {
+	// Enabled indicates whether EXIF metadata extraction is active.
+	Enabled bool `toml:"enabled"`
+	// IncludeTags includes all decoded EXIF tags in the metadata output.
+	IncludeTags bool `toml:"includetags"`
+	// MaxMetadata caps the EXIF block size in bytes for PNG, WebP, or raw EXIF streams (0 = library default 4 MiB).
+	MaxMetadata int64 `toml:"maxmetadata"`
+	// MaxTIFF caps the TIFF file size in bytes (0 = library default 64 MiB).
+	MaxTIFF int64 `toml:"maxtiff"`
+	// MaxScan caps the bytes skipped while searching for metadata (0 = library default 1 GiB).
+	MaxScan int64 `toml:"maxscan"`
+}
 
 // ConfigYaraX represents the configuration for YARA-X rule-based identification.
 type ConfigYaraX struct {
@@ -311,6 +326,8 @@ type Config struct {
 	Clamav ConfigClamAV `toml:"clamav"`
 	// YaraX is the configuration for YARA-X scanning.
 	YaraX ConfigYaraX `toml:"yarax"`
+	// Exif is the configuration for EXIF metadata extraction.
+	Exif ConfigExif `toml:"exif"`
 	// MimeRelevance is a map of MIME type relevance weights.
 	MimeRelevance map[string]ConfigMimeWeight `toml:"mimerelevance"`
 }

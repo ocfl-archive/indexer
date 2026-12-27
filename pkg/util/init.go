@@ -91,6 +91,11 @@ func InitIndexer(conf *indexer.Config, logger zLogger.ZLogger) (ad *Indexer, act
 		logger.Info().Msg("indexer action identify added")
 		actions = append(actions, indexer.NameIdentify)
 	}
+	if conf.Exif.Enabled {
+		_ = indexer.NewActionExif(indexer.NameExif, conf.Exif, ad.ActionDispatcher())
+		logger.Info().Msg("indexer action exif added")
+		actions = append(actions, indexer.NameExif)
+	}
 	if conf.Tika.Enabled {
 		if conf.Tika.AddressMeta != "" {
 			_ = indexer.NewActionTika(indexer.NameTika, conf.Tika.AddressMeta, time.Duration(conf.Tika.Timeout), conf.Tika.RegexpMimeMeta, conf.Tika.RegexpMimeMetaNot, "", conf.Tika.Online, ad.ActionDispatcher())

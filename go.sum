@@ -56,6 +56,8 @@ github.com/je4/trustutil/v3 v3.0.4 h1:bIEqH+fCAsnZI8uSgSP2PtupqK/+XaBCn16qUfCVJG
 github.com/je4/trustutil/v3 v3.0.4/go.mod h1:dzh12Pu/fzZCqX+KNs9SL0GBd1x87Zg2uWWnibvaUxI=
 github.com/je4/utils/v2 v2.0.73 h1:Dn0ffMOpbxHwBEvjokc3Po0hyIs/RkMM+VWOs0MROQI=
 github.com/je4/utils/v2 v2.0.73/go.mod h1:TS3JXJu7qPQILPYwbfW5G7kYmvILoQQ0/7dLMoPKoBU=
+github.com/jotadrilo/exif v0.1.0 h1:dYX1V3afvHwoyCF1ZbwTZRNctapFl/Clf/mu+lAMmV8=
+github.com/jotadrilo/exif v0.1.0/go.mod h1:BoACnDMDNLy8VTjuo6ShEOXfVd0rWeOskl02tFFZ2ZI=
 github.com/klauspost/compress v1.20.5 h1:rJj5VjH4xQxbnLphg6eqUcDxRFCw1jpMdDY9qXlrwSs=
 github.com/klauspost/compress v1.20.5/go.mod h1:LUdAzn7YLVvxLpc7y3V1m40wESHTgc1422pwwBSKYuI=
 github.com/klauspost/cpuid/v2 v2.0.1/go.mod h1:FInQzS24/EEf25PyTYn52gqo7WaD8xa0213Md/qVLRg=

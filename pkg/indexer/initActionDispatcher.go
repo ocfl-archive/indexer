@@ -109,6 +109,10 @@ func InitActionDispatcher(fss map[string]fs.FS, conf Config, logger zLogger.ZLog
 		}
 		logStartup(logger, NameYaraX)
 	}
+	if conf.Exif.Enabled {
+		_ = NewActionExif(NameExif, conf.Exif, actionDispatcher)
+		logStartup(logger, NameExif)
+	}
 
 	return actionDispatcher, nil
 }

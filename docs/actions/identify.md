@@ -1,6 +1,35 @@
 # ImageMagick Action (`identify`)
 
-The `identify` action validates image files, identifies specific graphic formats, and extracts technical properties (dimensions, colorspace, format profiles, and multi-frame geometries) using ImageMagick's `identify` and `convert` tools.
+The `identify` action validates image files, identifies specific graphic formats, and extracts technical properties (dimensions, colorspace, format profiles, and multi-frame geometries) using ImageMagick's `identify` and `convert` tools by default.
+
+An optional in-process implementation backed by [`govips`](https://github.com/davidbyttow/govips) (`libvips`) is provided in the separate `github.com/ocfl-archive/indexer/v3/govips` module, analogous to the optional `yarax` module.
+
+---
+
+## Optional In-Process Module (`govips`)
+
+By default (without importing the optional module or without CGO and the `govips` build tag), `NewActionIdentifyV2` uses the ImageMagick CLI implementation.
+
+To switch to the in-process `govips`/`libvips` engine:
+
+```bash
+go get github.com/ocfl-archive/indexer/v3@vX.Y.Z
+go get github.com/ocfl-archive/indexer/v3/govips@vX.Y.Z
+```
+
+Blank-import the module from your application's `main` package:
+
+```go
+import _ "github.com/ocfl-archive/indexer/v3/govips"
+```
+
+Build with CGO enabled and the `govips` build tag (requires `libvips` 8.14+ development headers and `pkg-config`):
+
+```bash
+CGO_ENABLED=1 go build -tags=govips .
+```
+
+When enabled, `ResultV2.Metadata["identify"]` stores a `govips.VipsMetadata` struct instead of ImageMagick's `FullMagickResult`. Without the import or build flags, the existing ImageMagick CLI behavior and `FullMagickResult` output remain unchanged.
 
 ---
 

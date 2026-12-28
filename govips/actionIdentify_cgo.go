@@ -34,12 +34,26 @@ import (
 var (
 	regexIdentifyMime = regexp.MustCompile("^image/")
 	vipsStartupOnce   sync.Once
+	vipsStartupErr    error
 )
 
-func ensureVipsStarted() {
+func ensureVipsStarted() error {
 	vipsStartupOnce.Do(func() {
-		vips.Startup(nil)
+		vipsStartupErr = vips.Startup(&vips.Config{
+			ConcurrencyLevel: 1,
+		})
 	})
+	if vipsStartupErr != nil {
+		return errors.Wrap(vipsStartupErr, "govips failed to start libvips")
+	}
+	return nil
+}
+
+func (ai *ActionIdentifyGoVips) withTimeout(ctx context.Context) (context.Context, context.CancelFunc) {
+	if ai.timeout > 0 {
+		return context.WithTimeout(ctx, ai.timeout)
+	}
+	return ctx, func() {}
 }
 
 // IdentifyMetadata is an alias for the shared indexer.IdentifyMetadata struct.
@@ -103,6 +117,8 @@ func (ai *ActionIdentifyGoVips) Stream(ctx context.Context, contentType string, 
 	if slices.Contains([]string{"audio", "video", "pdf"}, contentType) {
 		return nil, nil
 	}
+	ctx, cancel := ai.withTimeout(ctx)
+	defer cancel()
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -114,7 +130,9 @@ func (ai *ActionIdentifyGoVips) Stream(ctx context.Context, contentType string, 
 		return nil, err
 	}
 
-	ensureVipsStarted()
+	if err := ensureVipsStarted(); err != nil {
+		return nil, err
+	}
 	img, err := vips.NewImageFromBuffer(data)
 	if err != nil {
 		return nil, errors.Wrapf(err, "govips failed to load image stream '%s'", filename)
@@ -125,11 +143,15 @@ func (ai *ActionIdentifyGoVips) Stream(ctx context.Context, contentType string, 
 }
 
 func (ai *ActionIdentifyGoVips) DoV2(ctx context.Context, filename string) (*ResultV2, error) {
+	ctx, cancel := ai.withTimeout(ctx)
+	defer cancel()
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
 
-	ensureVipsStarted()
+	if err := ensureVipsStarted(); err != nil {
+		return nil, err
+	}
 	img, err := vips.NewImageFromFile(filename)
 	if err != nil {
 		return nil, errors.Wrapf(err, "govips failed to load image file '%s'", filename)

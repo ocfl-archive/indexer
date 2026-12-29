@@ -105,6 +105,28 @@ func (ad *ActionDispatcher) Stream(sourceReader io.Reader, stateFiles []string, 
 	return ad.StreamContext(context.Background(), sourceReader, stateFiles, actions)
 }
 
+type actionResult struct {
+	weight uint
+	name   string
+	result *ResultV2
+}
+
+func deriveTypeFromMimetype(result *ResultV2) {
+	if result == nil || result.Type != "" || result.Mimetype == "" {
+		return
+	}
+	idx := strings.IndexByte(result.Mimetype, ':')
+	if idx >= 0 {
+		result.Type = result.Mimetype[:idx]
+		return
+	}
+	parts := strings.Split(result.Mimetype, "/")
+	if len(parts) >= 2 {
+		result.Type = parts[0]
+		result.Subtype = parts[1]
+	}
+}
+
 // StreamContext executes actions on the provided reader with context support.
 func (ad *ActionDispatcher) StreamContext(ctx context.Context, sourceReader io.Reader, stateFiles []string, actions []string) (*ResultV2, error) {
 	if len(stateFiles) == 0 {
@@ -123,13 +145,13 @@ func (ad *ActionDispatcher) StreamContext(ctx context.Context, sourceReader io.R
 
 	var actionWriters []*iou.WriteIgnoreCloser
 	var wg = sync.WaitGroup{}
-	results := make(chan *ResultV2, len(ad.actions))
+	results := make(chan actionResult, len(ad.actions))
 	for _, actionStr := range actions {
 		var found bool
 		for _, action := range ad.actions {
 			if actionStr == action.GetName() && action.GetCaps()&ACTSTREAM != 0 {
 				found = true
-				if contentType != "applictation/octet-stream" && !action.CanHandle(contentType, stateFiles[0]) {
+				if contentType != "application/octet-stream" && !action.CanHandle(contentType, stateFiles[0]) {
 					break
 				}
 				wg.Add(1)
@@ -145,7 +167,11 @@ func (ad *ActionDispatcher) StreamContext(ctx context.Context, sourceReader io.R
 					}
 					// send result to channel
 					if result != nil {
-						results <- result
+						results <- actionResult{
+							weight: a.GetWeight(),
+							name:   a.GetName(),
+							result: result,
+						}
 					}
 					// discard remaining data
 					_, _ = io.Copy(io.Discard, actionReader)
@@ -186,9 +212,21 @@ func (ad *ActionDispatcher) StreamContext(ctx context.Context, sourceReader io.R
 	// wait for all actions to finish
 	wg.Wait()
 	close(results)
-	result := NewResultV2()
+	var collected []actionResult
 	for r := range results {
-		result.Merge(r)
+		collected = append(collected, r)
+	}
+	// Merge deterministically by ascending action weight so higher-weight
+	// specialized actions (e.g. ffprobe, identify) refine earlier ones (e.g. siegfried).
+	slices.SortFunc(collected, func(a, b actionResult) int {
+		if c := cmp.Compare(a.weight, b.weight); c != 0 {
+			return c
+		}
+		return cmp.Compare(a.name, b.name)
+	})
+	result := NewResultV2()
+	for _, r := range collected {
+		result.Merge(r.result)
 	}
 
 	// sort mimetypes by weight
@@ -218,18 +256,7 @@ func (ad *ActionDispatcher) StreamContext(ctx context.Context, sourceReader io.R
 		result.Pronom = result.Pronoms[0]
 	}
 
-	if result.Type == "" {
-		idx := strings.IndexByte(result.Mimetype, ':')
-		if idx >= 0 {
-			result.Type = result.Mimetype[:idx]
-		} else {
-			parts = strings.Split(result.Mimetype, "/")
-			if len(parts) >= 2 {
-				result.Type = parts[0]
-				result.Subtype = parts[1]
-			}
-		}
-	}
+	deriveTypeFromMimetype(result)
 
 	result.Size = uint64(written)
 	return result, nil
@@ -323,6 +350,8 @@ func (ad *ActionDispatcher) DoV2Context(ctx context.Context, filename string, st
 	if len(results.Pronoms) > 0 {
 		results.Pronom = results.Pronoms[0]
 	}
+
+	deriveTypeFromMimetype(results)
 
 	fi, err := os.Stat(filename)
 	if err != nil {
